@@ -25,6 +25,17 @@ All notable changes. Versions follow [semver](https://semver.org); each version 
 - **Help:** redesigned dialog with five clickable steps.
 
 ### Fixed
+- **Scientific review of all teaching text.** Ten corrections:
+  - Cold-caloric flashcard: the adducting eye was mislabelled.
+  - PPRF vs abducens nucleus: only a nuclear lesion resists vestibular reflexes.
+  - Thalamogeniculate arteries arise from P2, not P1.
+  - Azygos ACA definition.
+  - Mid-thoracic (not upper thoracic) cord watershed.
+  - Stapedius is supplied by the facial motor root, not the nervus intermedius.
+  - Central-cord sacral sparing is explained by spinothalamic lamination only.
+  - The GCS total in the coma case now adds up.
+  - Wording of the optic-tract hemianopia.
+  - Wording of the brainstem crossed-signs card.
 - **Body map data:** bulbar muscles with bilateral cortical supply (palate, pharynx, larynx, jaw) are marked as upper-motor-neuron weak only in pseudobulbar palsy (bilateral lesions), not after a one-sided lesion.
 
 ## 1.0.0 — First public version

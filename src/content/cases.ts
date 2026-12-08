@@ -1055,7 +1055,7 @@ export const cases: ClinicalCase[] = [
       { finding: 'Hands much weaker than legs', structure: 'Lateral corticospinal tracts at cervical levels + segmental gray matter', why: 'Distal hand function depends most on corticospinal input; anterior horn injury at C6-C8 adds LMN weakness.' },
       { finding: 'Depressed biceps reflexes', structure: 'C5-C6 gray matter (reflex arc)', why: 'Segmental gray matter damage interrupts the reflex at the lesion level.' },
       { finding: 'Burning dysesthesia in arms', structure: 'Central gray / dorsal horns and crossing spinothalamic fibers', why: 'Central injury irritates pain pathways at the injured segments.' },
-      { finding: 'Sacral sparing', structure: 'Outer (sacral) fibers of spinothalamic and corticospinal tracts', why: 'Sacral fibers lie most laterally/peripherally, farthest from a central injury; sparing marks an incomplete lesion.' },
+      { finding: 'Sacral sparing', structure: 'Outer (sacral) fibers of the spinothalamic tract', why: 'In the spinothalamic tract, sacral fibers lie most laterally, farthest from a central injury; sparing marks an incomplete lesion.' },
       { finding: 'Brisk leg reflexes, Babinski, retention', structure: 'Descending corticospinal and autonomic pathways', why: 'Interruption above the lumbosacral segments produces UMN signs and bladder dysfunction.' },
     ],
     differential: ['Anterior cord syndrome', 'Acute cervical disc herniation', 'Bilateral brachial plexus injury', 'Epidural hematoma'],
@@ -1387,7 +1387,7 @@ export const cases: ClinicalCase[] = [
       {
         prompt: 'Step 1 - Is the gaze palsy supranuclear (cortical) or nuclear/brainstem?',
         options: [
-          { text: 'Brainstem - not overcome by oculocephalic maneuver, with ipsilateral LMN facial palsy', correct: true, feedback: 'Correct. A frontal eye field lesion causes a gaze preference that vestibular input (doll\'s eyes) can overcome, because the brainstem gaze center is intact. A gaze palsy resistant to all inputs means the final common pathway - the abducens nucleus (or PPRF) - is damaged.' },
+          { text: 'Brainstem - not overcome by oculocephalic maneuver, with ipsilateral LMN facial palsy', correct: true, feedback: 'Correct. A frontal eye field lesion causes a gaze preference that vestibular input (doll\'s eyes) can overcome, because the brainstem gaze center is intact. A gaze palsy resistant to all inputs means the final common pathway - the abducens nucleus - is damaged (a pure PPRF lesion abolishes saccades but largely spares the vestibulo-ocular reflex).' },
           { text: 'Right frontal eye field lesion', correct: false, feedback: 'A destructive frontal lesion impairs gaze toward the opposite side and is overcome by doll\'s eyes; it would not cause a forehead-involving (LMN) facial palsy.' },
           { text: 'Myasthenia gravis', correct: false, feedback: 'MG can mimic many ocular patterns, but not with an acute hemiparesis and Babinski sign.' },
         ],
@@ -1430,7 +1430,7 @@ export const cases: ClinicalCase[] = [
     explanation:
       'A horizontal gaze palsy that is not overcome by vestibulo-ocular stimulation is nuclear, not supranuclear. The abducens nucleus is the horizontal gaze center: its motor neurons move the ipsilateral eye out, and its internuclear neurons cross and ascend in the contralateral MLF to the medial rectus subnucleus, moving the other eye in. The facial nerve fascicle loops dorsally around this nucleus (facial colliculus), so a lesion here also causes an ipsilateral peripheral facial palsy. Extension to the corticospinal fibers in the pontine base produces contralateral hemiparesis: Foville syndrome. If the lesion damages only the abducens fascicle as it travels ventrally, only the ipsilateral lateral rectus is weak (Millard-Gubler).',
     findingMap: [
-      { finding: 'Conjugate left gaze palsy not overcome by doll\'s eyes', structure: 'Left abducens nucleus (and/or PPRF)', why: 'Both lateral rectus motor neurons and MLF interneurons originate here; vestibular inputs also converge here.' },
+      { finding: 'Conjugate left gaze palsy not overcome by doll\'s eyes', structure: 'Left abducens nucleus', why: 'Both lateral rectus motor neurons and MLF interneurons originate here, and vestibular inputs converge here, so doll’s eyes cannot overcome it (adjacent PPRF damage adds loss of saccades).' },
       { finding: 'Left facial weakness including forehead', structure: 'Left facial fascicle at the genu (facial colliculus)', why: 'LMN lesion affects all ipsilateral facial muscles.' },
       { finding: 'Right hemiparesis with Babinski', structure: 'Left corticospinal tract in the basis pontis', why: 'Uncrossed at this level; decussates in the medulla.' },
       { finding: 'Convergence intact', structure: 'Midbrain vergence pathways and CN III intact', why: 'Medial rectus can still be driven by vergence, confirming the defect is in horizontal gaze circuitry.' },
@@ -2928,7 +2928,7 @@ export const cases: ClinicalCase[] = [
         options: [
           { text: 'Meyer loop in the temporal lobe carries fibers from the inferior retina (upper visual field)', correct: true, feedback: 'Correct. Inferior optic radiation fibers loop forward around the temporal horn (Meyer loop) and are damaged by temporal lesions, causing a contralateral superior quadrantanopia ("pie in the sky"). Parietal radiations carry the lower field.' },
           { text: 'Parietal optic radiations carry the upper field', correct: false, feedback: 'Parietal radiations carry the lower field; damage causes inferior quadrantanopia.' },
-          { text: 'Optic tract lesion', correct: false, feedback: 'Optic tract lesions cause incongruous complete hemianopia, often with an RAPD.' },
+          { text: 'Optic tract lesion', correct: false, feedback: 'Optic tract lesions cause an incongruous (or complete) contralateral homonymous hemianopia, often with a contralateral RAPD.' },
           { text: 'Neglect alone', correct: false, feedback: 'Neglect can mimic field loss, but quadrant-specific loss reflects radiation damage.' },
         ],
       },
@@ -3101,7 +3101,7 @@ export const cases: ClinicalCase[] = [
     vignette:
       'A 45-year-old man falls from a ladder and strikes the left side of his head. He is briefly dazed but then talks normally in the emergency department. Two hours later he complains of worsening headache, vomits, and becomes progressively drowsy.',
     exam: [
-      'GCS 9 (opens eyes to pain, localizes, inappropriate words)',
+      'GCS 10 (opens eyes to pain E2, localizes M5, inappropriate words V3)',
       'Left pupil 7 mm and unreactive; right pupil 3 mm and reactive',
       'Left eye deviated down and out when lids are opened',
       'Left arm and leg weaker than right; left Babinski sign',

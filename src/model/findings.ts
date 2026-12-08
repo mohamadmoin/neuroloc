@@ -476,7 +476,7 @@ function eyeFindings(st: EyeState, res: EvalResult): Finding[] {
   }
   for (const S of ['L', 'R'] as Side[]) {
     if (st.gazeLost[S]) F.push({ id: `gaze-${S}`, category: 'eye', side: S, els: els(['gaze-h'], S), text: `Conjugate horizontal gaze palsy to the ${sideWord(S)} (neither eye crosses midline toward the ${sideWord(S)}; eyes may rest deviated to the ${sideWord(opp(S))})`,
-      why: `${whyOf(['gaze-h'], S)}. The abducens nucleus drives both the ipsilateral LR and — via internuclear neurons and the contralateral MLF — the contralateral MR. Vestibulo-ocular reflexes cannot overcome a nuclear/PPRF lesion (unlike a frontal gaze palsy).` });
+      why: `${whyOf(['gaze-h'], S)}. The abducens nucleus drives both the ipsilateral LR and — via internuclear neurons and the contralateral MLF — the contralateral MR. Vestibulo-ocular reflexes cannot overcome an abducens nucleus lesion (unlike a frontal gaze palsy, and unlike a pure PPRF lesion, which mainly abolishes saccades).` });
     const inoMasked = !st.eye[S].MR || st.gazeLost[opp(S)];
     if (st.mlf[S] && !inoMasked) F.push({ id: `ino-${S}`, category: 'eye', side: S, els: els(['mlf'], S), text: `${cap(sideWord(S))} internuclear ophthalmoplegia — ${sideWord(S)} eye fails to adduct on gaze to the ${sideWord(opp(S))}, with abducting nystagmus of the ${sideWord(opp(S))} eye; convergence typically preserved`,
       why: `${whyOf(['mlf'], S)}. The INO is named for the side of the MLF lesion (= the eye that cannot adduct).` });

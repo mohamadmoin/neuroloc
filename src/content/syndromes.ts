@@ -1720,7 +1720,7 @@ export const syndromeNotes: SyndromeNote[] = [
     ],
     etiologyNotes: [
       'Back pain preceding weakness by weeks in a patient with cancer = epidural metastasis until proven otherwise; outcome depends on ambulatory status at treatment.',
-      'The upper thoracic cord (around T3-T4) is a vascular watershed vulnerable to hypotension and aortic cross-clamping.',
+      'The mid-thoracic cord (about T4-T8) is a vascular watershed vulnerable to hypotension; aortic cross-clamping endangers mainly the lower thoracic cord (artery of Adamkiewicz territory).',
     ],
     pearls: ['A sensory level marks the lowest level that the lesion can be at - the actual lesion can be several segments higher (always image above the clinical level).'],
     sources: [H442, U_SC, M17],

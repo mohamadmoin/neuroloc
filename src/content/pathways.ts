@@ -78,7 +78,7 @@ export const PATHWAY_TOURS: PathwayTour[] = [
     rule: 'FEF lesion: eyes deviate toward the lesion. PPRF/VI nucleus: gaze palsy toward the lesion side (eyes look away). MLF: INO (ipsilateral adduction failure). Combined → one-and-a-half.',
     stops: [
       { title: 'Frontal eye field', text: 'Destructive lesion → transient gaze preference toward the lesion, overcome by doll’s eyes.', preset: 'fef-l-destructive', view: 'left' },
-      { title: 'PPRF & abducens nucleus', text: 'Ipsilateral conjugate gaze palsy not overcome by vestibular reflexes.', preset: 'vi-nucleus-l', view: 'brainstem' },
+      { title: 'PPRF & abducens nucleus', text: 'Ipsilateral conjugate gaze palsy. An abducens nucleus lesion is not overcome by vestibular reflexes (doll’s eyes, calorics); a pure PPRF lesion abolishes saccades but the vestibulo-ocular reflex is relatively preserved.', preset: 'vi-nucleus-l', view: 'brainstem' },
       { title: 'MLF', text: 'INO — MS in young adults, stroke in older patients.', preset: 'ino-l', view: 'brainstem' },
       { title: 'One-and-a-half', text: 'PPRF/VI nucleus + ipsilateral MLF.', preset: 'one-and-a-half-l', view: 'brainstem' },
     ], source: [U('Ocular gaze disorders'), U('Internuclear ophthalmoparesis')] },
@@ -88,7 +88,7 @@ export const PATHWAY_TOURS: PathwayTour[] = [
       { title: 'Posterior commissure', text: 'Pineal tumors, hydrocephalus.', preset: 'parinaud', view: 'brainstem' },
       { title: 'riMLF (rostral midbrain)', text: 'Artery of Percheron infarction.', preset: 'paramedian-thalamic-bilateral', view: 'brainstem' },
     ], source: [U('Ocular gaze disorders')] },
-  { id: 'facial-motor', title: 'Facial motor pathway', carries: 'Muscles of facial expression; nervus intermedius adds taste (anterior 2/3), lacrimation, stapedius.', crossing: 'Supranuclear: lower face contralateral, upper face bilateral.',
+  { id: 'facial-motor', title: 'Facial motor pathway', carries: 'Muscles of facial expression and stapedius; the nervus intermedius adds taste (anterior 2/3) and lacrimation/salivation.', crossing: 'Supranuclear: lower face contralateral, upper face bilateral.',
     rule: 'UMN lesion → contralateral lower face only. Nuclear/nerve lesion → whole ipsilateral face. Along the nerve, the branch pattern (lacrimation → stapedius → chorda tympani) localizes the lesion.',
     stops: [
       { title: 'Facial nucleus & internal genu', text: 'Looping around the abducens nucleus (facial colliculus): VII + gaze palsy.', preset: 'foville', view: 'brainstem' },

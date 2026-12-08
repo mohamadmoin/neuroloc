@@ -45,7 +45,7 @@ export function VesselsPanel({ scene, api }: { scene: NeuroScene; api: AppApi })
       </div>
       {art && (
         <Card tone="lesion" icon="vessel" eyebrow="Selected artery" title={art.name} onClose={() => setSel(null)}>
-          <p className="small" style={{ marginTop: 0 }}><span className="ds-overline">Supplies</span>{art.supplies}</p>
+          <div className="ds-overline">Supplies</div><p className="small" style={{ margin: '2px 0 0' }}>{art.supplies}</p>
           <Callout tone="clinical" title="If it is blocked">{art.clue}</Callout>
           {preset && <Switch checked={occlude} onChange={setOcclude} label="Show the infarct and the patient" />}
           {pic && <div style={{ marginTop: 'var(--s-3)' }}><PatientCard pic={pic.pic} onHover={f => scene.highlight(f ? f.els : [])} /></div>}
