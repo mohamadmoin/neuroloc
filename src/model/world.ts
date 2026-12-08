@@ -11,6 +11,8 @@ export interface MeshEntry {
   positions: Float32Array; indices: Uint32Array; attrs: Record<string, Uint8Array>;
 }
 export interface BrainManifest {
+  /** uncompressed size of brain.dat (for progress; the served Content-Length may be the gzipped size) */
+  bytes?: number;
   meshes: { name: string; group: string; side: 'L' | 'R' | 'M'; vertexCount: number; indexCount: number; position: number; index: number; attrs: Record<string, { offset: number; type: string }> }[];
   destrieuxLabels: string[];
   sources: string[];

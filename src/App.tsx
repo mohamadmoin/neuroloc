@@ -65,10 +65,13 @@ export function App() {
       try {
         const man: BrainManifest = await (await fetch('assets/brain.json')).json();
         const res = await fetch('assets/brain.dat');
-        const total = Number(res.headers.get('content-length')) || 5_110_064;
+        // The server may compress the file in transit (GitHub Pages gzips it), and then Content-Length is the
+        // compressed size while the stream delivers uncompressed bytes. Prefer the size recorded in the manifest.
+        const encoded = !!res.headers.get('content-encoding');
+        let total = man.bytes ?? (!encoded ? Number(res.headers.get('content-length')) : 0) ?? 0;
         const reader = res.body!.getReader();
         const chunks: Uint8Array[] = []; let loaded = 0;
-        for (;;) { const { done, value } = await reader.read(); if (done) break; chunks.push(value); loaded += value.length; setProgress({ loaded, total, stage: 'Downloading brain meshes' }); }
+        for (;;) { const { done, value } = await reader.read(); if (done) break; chunks.push(value); loaded += value.length; if (loaded > total) total = loaded; setProgress({ loaded, total, stage: 'Downloading brain meshes' }); }
         const buf = new Uint8Array(loaded); let o = 0; for (const c of chunks) { buf.set(c, o); o += c.length; }
         setProgress(p => ({ ...p, stage: 'Building pathways, nuclei and vascular territories…' }));
         await new Promise(r => setTimeout(r, 30));
@@ -182,7 +185,7 @@ function Loading({ p }: { p: { loaded: number; total: number; stage: string } })
       <h2>Preparing the neuraxis</h2>
       <p className="ds-lead">{p.stage}</p>
       <Progress value={pct} label="Loading" />
-      <p className="ds-meta">{(p.loaded / 1e6).toFixed(1)} / {(p.total / 1e6).toFixed(1)} MB · cortex, deep nuclei and about 300,000 tract sample points</p>
+      <p className="ds-meta">{(p.loaded / 1e6).toFixed(1)}{p.total ? ` / ${(p.total / 1e6).toFixed(1)}` : ''} MB · cortex, deep nuclei and about 300,000 tract sample points</p>
     </div>
   );
 }

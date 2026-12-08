@@ -312,7 +312,7 @@ export const syndromeNotes: SyndromeNote[] = [
       'Subfalcine herniation compressing the pericallosal artery',
     ],
     etiologyNotes: [
-      'If both A2 segments arise from a single trunk (contralateral A1 hypoplasia, azygos ACA), occlusion produces bilateral medial frontal infarction: paraparesis, incontinence and profound abulia/akinetic mutism.',
+      'If both medial frontal lobes depend on one vessel (an azygos ACA, i.e. a single unpaired A2, or both A2s filled from one dominant A1 when the other A1 is hypoplastic), occlusion produces bilateral medial frontal infarction: paraparesis, incontinence and profound abulia/akinetic mutism.',
       'Proximal ACA (A1) occlusion is often silent because of anterior communicating artery collateral flow.',
     ],
     pearls: [
@@ -352,7 +352,7 @@ export const syndromeNotes: SyndromeNote[] = [
     preset: 'pca-l',
     name: 'Left posterior cerebral artery (PCA) syndrome',
     level: 'cortex',
-    vessel: 'Left PCA: P2 cortical branches (calcarine, parieto-occipital, posterior temporal) +/- P1 thalamoperforating/thalamogeniculate branches if proximal',
+    vessel: 'Left PCA: P2 cortical branches (calcarine, parieto-occipital, posterior temporal) +/- thalamoperforating (P1) and thalamogeniculate (P2) branches if proximal',
     structures: [
       { structure: 'Left calcarine (primary visual) cortex / optic radiation', deficit: 'Right homonymous hemianopia, congruous, often with macular sparing' },
       { structure: 'Splenium of corpus callosum + left occipital lobe', deficit: 'Alexia without agraphia' },
@@ -1233,7 +1233,7 @@ export const syndromeNotes: SyndromeNote[] = [
     structures: [
       { structure: 'Bilateral corticospinal tracts (basis pontis)', deficit: 'Quadriplegia' },
       { structure: 'Bilateral corticobulbar tracts', deficit: 'Anarthria, aphonia, dysphagia, bilateral facial paralysis' },
-      { structure: 'Bilateral abducens fascicles / PPRF (if tegmental extension)', deficit: 'Horizontal gaze paralysis' },
+      { structure: 'Bilateral abducens nuclei / PPRF (if tegmental extension); fascicles alone give bilateral abduction weakness', deficit: 'Horizontal gaze paralysis' },
       { structure: 'Spared dorsal pontine tegmentum (reticular activating system) and rostral midbrain', deficit: 'Consciousness preserved; vertical eye movements and blinking preserved' },
     ],
     findings: [
@@ -1716,7 +1716,7 @@ export const syndromeNotes: SyndromeNote[] = [
       'Epidural metastatic compression (thoracic spine is the most common site)',
       'Trauma',
       'Transverse myelitis (MS, NMOSD, MOGAD, post-infectious)',
-      'Spinal cord infarction (upper thoracic watershed region), epidural abscess',
+      'Spinal cord infarction (mid-thoracic watershed region), epidural abscess',
     ],
     etiologyNotes: [
       'Back pain preceding weakness by weeks in a patient with cancer = epidural metastasis until proven otherwise; outcome depends on ambulatory status at treatment.',

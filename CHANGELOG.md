@@ -2,6 +2,20 @@
 
 All notable changes. Versions follow [semver](https://semver.org); each version has a git tag and a GitHub Release.
 
+## 2.0.1 — Accuracy pass and loading fix
+
+### Fixed
+- **Loading bar showed "5.1 / 2.8 MB":** GitHub Pages compresses the brain file, so the server's size was the compressed one. The real size is now stored in `brain.json`, and the bar never shows more than 100%.
+- **Pure motor lacune:** it also reached the VL thalamus and listed ataxia. It is now an elongated capsular lesion that gives face, arm and leg weakness only.
+- **Hemiballismus (subthalamic nucleus):** the lesion grazed the corticobulbar fibers and added facial weakness. It now gives pure hemiballismus.
+- **Gait ataxia** is no longer reported as a finding when the legs are weak (paraplegia, hemisection). It is marked as not assessable.
+- **Body map summary:** describes each side precisely: crossed face and body signs, sensory levels ("RIGHT leg, below T9"), limbs for brain lesions, and ataxia masked by weakness.
+- **Four more text corrections** from a systematic sweep of the same error types: thoracic watershed level, azygos ACA wording, P1 vs P2 thalamic branches, and abducens fascicle vs nucleus.
+
+### Added
+- **Purity test:** every named syndrome is checked against its own textbook note, and any extra sign fails the test unless it was reviewed (reasons are listed in `tests/purity.test.ts`).
+- **Side-summary tests** for Wallenberg, Brown-Séquard, left MCA and ACA.
+
 ## 2.0.0 — Design system and redesign
 
 ### Added

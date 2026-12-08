@@ -149,6 +149,8 @@ for name, (l, r) in AAL_NUC.items():
 
 with open(os.path.join(OUT, 'brain.dat'), 'wb') as fh:
     fh.write(blob)
+# uncompressed size: servers may gzip brain.dat, so Content-Length cannot be used for the loading progress bar
+manifest['bytes'] = len(blob)
 with open(os.path.join(OUT, 'brain.json'), 'w') as fh:
     json.dump(manifest, fh)
 print('total MB', len(blob) / 1e6)

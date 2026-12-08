@@ -220,7 +220,9 @@ export function synthesize(res: EvalResult, visualGrid: Record<Side, { az: numbe
     }
   }
   const gait = coord.filter(c => c.svc.part === 'gait');
-  if (gait.length) F.push({ id: 'gait-ataxia', category: 'cerebellar', side: 'B', els: elsOf(gait), text: 'Truncal/gait ataxia — wide-based unsteady gait, cannot tandem walk', why: `${firstWhy(gait)} — midline (vermian/spinocerebellar) structures control axial balance.` });
+  // gait cannot be examined when a leg is weak (e.g. paraplegia, hemisection): report it as masked, not as a finding
+  const legWeak = (['L', 'R'] as Side[]).some(B => ['L2', 'L3', 'L4', 'L5', 'S1'].filter(g => body.umn[B].has(g) || body.lmn[B].has(g)).length >= 3);
+  if (gait.length) F.push({ id: 'gait-ataxia', category: 'cerebellar', side: 'B', els: elsOf(gait), minor: legWeak, text: `Truncal/gait ataxia — wide-based unsteady gait, cannot tandem walk${legWeak ? ' (cannot be assessed while the legs are weak)' : ''}`, why: `${firstWhy(gait)} — midline (vermian/spinocerebellar) structures control axial balance.` });
   const speech = coord.filter(c => c.svc.part === 'speech');
   if (speech.length) F.push({ id: 'ataxic-dysarthria', category: 'cerebellar', els: elsOf(speech), text: 'Ataxic (scanning) dysarthria', why: 'Cerebellar (vermian/paravermian) coordination of speech.' });
 
