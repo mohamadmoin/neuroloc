@@ -6,7 +6,7 @@ Sources (all in MNI space):
   * Harvard-Oxford subcortical atlas (FSL), 1 mm, maxprob thr25
   * AAL3v1 1 mm (Rolls et al. 2020): cerebellum, thalamic nuclei, red nucleus, substantia nigra
 
-Output: public/assets/brain.bin + public/assets/brain.json
+Output: public/assets/brain.dat + public/assets/brain.json
 Run:   .venv-assets/Scripts/python tools/build_meshes.py
 """
 import glob, json, os
@@ -147,7 +147,7 @@ for name, (l, r) in AAL_NUC.items():
             continue
         add_mesh(f'{name}_{side}', v, f, 'nuclei', side)
 
-with open(os.path.join(OUT, 'brain.bin'), 'wb') as fh:
+with open(os.path.join(OUT, 'brain.dat'), 'wb') as fh:
     fh.write(blob)
 with open(os.path.join(OUT, 'brain.json'), 'w') as fh:
     json.dump(manifest, fh)

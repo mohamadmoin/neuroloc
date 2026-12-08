@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+    <meta name="theme-color" content="#0a0e16" />
+    <title>NeuroLoc — 3D neurological localization</title>
+    <meta name="claude:search" content="Interactive 3D neuroanatomy app for learning neurological lesion localization. Place lesions on a realistic brain, brainstem and spinal cord to see the resulting signs, visual fields and eye movements, follow tracts station by station, and practice with cases and spaced-repetition flashcards. Dark scientific viewer with glowing pathways; a neurology study companion like a lesion simulator." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="root"><p style="font-family:system-ui;color:#94a6c4;padding:24px">Loading NeuroLoc…</p></div>
+    <script>
+      new MutationObserver(() => { for (const c of document.querySelectorAll('.stack td:not([data-l])')) { let i = 0, p = c; while ((p = p.previousElementSibling)) i += p.colSpan; c.dataset.l = c.closest('table').rows[0].cells[i]?.textContent || '' } }).observe(document, { childList: true, subtree: true });
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

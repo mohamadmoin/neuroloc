@@ -174,7 +174,7 @@ export class LesionEngine {
     P.terrReady = true;
   }
 
-  private territoryCode(p: V3, infratentorial: boolean): number {
+  territoryCode(p: V3, infratentorial: boolean): number {
     if (infratentorial || this.isInfra(p)) return 0;
     const deep = deepTerritory(p);
     if (deep) return TERR_CODES.indexOf(deep);
@@ -241,6 +241,43 @@ export class LesionEngine {
     for (const h of hits) for (const svc of h.el.svc) lost.push({ svc, hit: h });
     return { hits, lost };
   }
+
+  /** is an arbitrary world point inside the lesion? (for drawing lesion volumes) */
+  testPoint(p: V3, lesion: Lesion): boolean {
+    const l = worldToLocal(p);
+    const inside = insideNeuraxis(l[0], l[1], l[2]);
+    for (const part of lesion.parts) {
+      if (part.shape === 'sphere') { const c = part.center!; if ((p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2 + (p[2] - c[2]) ** 2 <= part.radius! ** 2 && !(part.excludeNeuraxis && inside)) return true; }
+      else if (part.shape === 'local') { if (l[0] >= (part.s0 ?? -1e9) && l[0] <= (part.s1 ?? 1e9) && (part.outside || inside) && part.local!(l[0], l[1], l[2])) return true; }
+      else if (part.shape === 'world') { if ((!part.excludeNeuraxis || !inside) && (!part.cerebellumOnly || this.isInfra(p)) && part.test!(p)) return true; }
+      else if (part.shape === 'territory') {
+        if (part.side && (part.side === 'R' ? p[0] < 0.5 : p[0] > -0.5)) continue;
+        const code = this.territoryCode(p, inside || p[2] < -22);
+        if (part.territories!.includes(TERR_CODES[code])) return true;
+      }
+    }
+    return false;
+  }
+
+  /** fibers crossing the axial plane at level s (local coordinates), for cross-section drawings */
+  sectionAt(sLevel: number): { x: number; y: number; el: Fiber }[] {
+    const out: { x: number; y: number; el: Fiber }[] = [];
+    for (const P of this.prepared) {
+      if (P.el.kind !== 'fiber') continue;
+      const L = P.loc, n = P.el.pts.length;
+      for (let i = 1; i < n; i++) {
+        const a = L[3 * (i - 1)] - sLevel, b = L[3 * i] - sLevel;
+        if (a === b || (a > 0) === (b > 0)) continue;
+        const t = a / (a - b);
+        const x = L[3 * (i - 1) + 1] + (L[3 * i + 1] - L[3 * (i - 1) + 1]) * t, y = L[3 * (i - 1) + 2] + (L[3 * i + 2] - L[3 * (i - 1) + 2]) * t;
+        if (Math.abs(x) < 26 && y > -16 && y < 36) out.push({ x, y, el: P.el });
+      }
+    }
+    return out;
+  }
+
+  /** territory of each cortical vertex (for coloring the surface) */
+  cortexTerritory(side: 'L' | 'R'): Territory[] { return Array.from(this.hash.terr[side === 'L' ? 0 : 1], c => TERR_CODES[c]); }
 
   /** per-point hit mask for rendering a fiber/zone as interrupted */
   hitMask(el: Element, lesion: Lesion): Uint8Array { const P = this.prepared[this.elements.indexOf(el)]; return this.pointHits(P, lesion); }
