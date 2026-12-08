@@ -51,10 +51,10 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .viewport{grid-area:view;position:relative;background:radial-gradient(120% 90% at 50% 30%,#18233a 0%,#0b111d 55%,#05080d 100%);min-height:0;overflow:hidden}
 .canvas-host{position:absolute;inset:0;touch-action:none}
 .canvas-host canvas{display:block}
-.label-layer{position:absolute;inset:0;pointer-events:none}
+.label-layer{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
 .tlabel,.alabel,.vlabel,.slabel{font-size:11px;color:#dfe9ff;text-shadow:0 1px 3px #000;white-space:nowrap}
 .alabel{font-weight:600;letter-spacing:.02em}.vlabel{color:#f1e6d0;opacity:.8}.slabel{color:#9be7ff}
-.views{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:6px}
+.views{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:6px;z-index:2}
 .views button{background:#0e1626cc;border-color:#2a3a58;color:#dfe9ff;font-size:12px;padding:5px 9px;min-height:32px;flex:none;backdrop-filter:blur(4px)}
 .tip{position:absolute;max-width:300px;background:#0d1524ee;color:#e7edf8;border:1px solid #2a3a58;border-radius:8px;padding:8px 10px;font-size:12.5px;pointer-events:none;display:flex;flex-direction:column;gap:3px;z-index:5}
 .hint{position:absolute;bottom:8px;left:12px;color:#9fb3d6}
@@ -261,3 +261,45 @@ button.cut{background:var(--red);color:#fff;border-color:transparent;font-weight
 .wbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;max-width:620px;padding:22px 26px;max-height:100%;overflow:auto}
 .wbox li{margin:10px 0}
 @media (max-width:980px){.panel.landing .pcards{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}}
+
+/* ---- 3D labels ---- */
+.glabel,.dlabel{pointer-events:none;font:500 11px/1.1 'IBM Plex Sans',system-ui,sans-serif;color:#eaf3ff;padding:1px 5px;border-radius:4px;background:rgba(8,14,24,.55);white-space:nowrap;text-shadow:0 1px 2px #000;transition:opacity .2s}
+.dlabel{color:#ffe3a3;background:rgba(40,24,6,.6);font-size:10.5px}
+
+/* ---- MRI ---- */
+.panel.left.wide{width:min(560px,46vw)}
+.mri{display:flex;flex-direction:column;gap:8px}
+.mri-stage{position:relative;background:#000;border-radius:10px;overflow:hidden;border:1px solid var(--line);touch-action:pan-y}
+.mri-stage canvas{display:block;width:100%;height:auto;image-rendering:auto}
+.mri-stage .mri-top{position:absolute;inset:0;pointer-events:none;height:100%}
+.mri-ctl{align-items:center}.mri-ctl input[type=range]{flex:1}
+.mri .mm{font-variant-numeric:tabular-nums;min-width:70px;text-align:right}
+.mri .hovertxt{min-height:2.6em;padding:6px 8px;background:var(--panel2);border-radius:8px;border:1px solid var(--line)}
+.mri.compact .mri-stage{max-width:380px}
+
+/* ---- Patient card ---- */
+.pcard-sum{display:flex;flex-direction:column;gap:10px}
+.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.pic{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+.pic h5{margin-top:0}
+.pic svg{width:100%;height:auto}
+.fchips{display:flex;flex-wrap:wrap;gap:6px}
+.fchip{border-radius:18px;max-width:100%}
+.fchip>button{border-radius:18px;padding:6px 12px;display:inline-flex;align-items:center;gap:6px;text-align:left;font-size:13px;min-height:32px}
+.fchip .ic{font-size:15px}
+.fchip.open{flex-basis:100%;border:1px solid var(--accent);border-radius:12px;background:var(--panel2)}
+.fchip.open>button{border:none;background:none;font-weight:600}
+.fchip .fx{padding:0 12px 10px;font-size:13px}.fchip .fx p{margin:.3em 0}
+.fchip.c-motor>button{border-color:color-mix(in srgb,#ff6b6b 55%,var(--line))}
+.fchip.c-sensory>button{border-color:color-mix(in srgb,#4fc3f7 55%,var(--line))}
+.fchip.c-eye>button,.fchip.c-visual>button{border-color:color-mix(in srgb,#ffd54f 55%,var(--line))}
+.fchip.c-cranial>button{border-color:color-mix(in srgb,#b388ff 55%,var(--line))}
+.fchip.c-cognitive>button,.fchip.c-language>button{border-color:color-mix(in srgb,#81c784 55%,var(--line))}
+.tiny-note{font-size:11.5px;color:var(--muted);margin:0}
+
+/* ---- Vessels ---- */
+.vcard{border-color:var(--coral)}
+.clue{border-left:3px solid var(--coral);padding:4px 0 4px 10px;margin:8px 0;background:color-mix(in srgb,var(--coral) 8%,transparent);border-radius:0 6px 6px 0}
+
+@media (max-width:980px){.panel.left.wide{width:auto}.mri.compact .mri-stage{max-width:none}}
+.alabel{pointer-events:none;font:700 11px/1.1 'IBM Plex Sans',system-ui,sans-serif;color:#fff;padding:2px 6px;border-radius:10px;background:#b3202ae0;white-space:nowrap;box-shadow:0 1px 3px #0008}

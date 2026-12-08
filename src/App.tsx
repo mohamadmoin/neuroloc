@@ -5,6 +5,8 @@ import { Viewport } from './ui/Viewport';
 import { AtlasPanel } from './ui/AtlasPanel';
 import { PathwaysPanel } from './ui/PathwaysPanel';
 import { LabPanel, LabState } from './ui/LabPanel';
+import { VesselsPanel } from './ui/VesselsPanel';
+import { MriPanel } from './ui/MriPanel';
 import { CasesView } from './ui/Cases';
 import { ReviewView } from './ui/Review';
 import { LibraryView } from './ui/Library';
@@ -13,16 +15,18 @@ import { flashcards } from './content/flashcards';
 import { dueCards, subscribe, getState } from './learning/store';
 import type { PresetId } from './content/types';
 
-export type Mode = 'atlas' | 'pathways' | 'lab' | 'cases' | 'review' | 'library' | 'roadmap';
-type Nav = 'pathways' | 'lab' | 'practice' | 'course';
+export type Mode = 'atlas' | 'pathways' | 'vessels' | 'mri' | 'lab' | 'cases' | 'review' | 'library' | 'roadmap';
+type Nav = 'pathways' | 'vessels' | 'mri' | 'lab' | 'practice' | 'course';
 const NAV: { id: Nav; label: string; hint: string; modes: Mode[] }[] = [
   { id: 'pathways', label: 'Pathways', hint: 'Watch a tract and cut it', modes: ['pathways', 'atlas'] },
+  { id: 'vessels', label: 'Vessels', hint: 'Arteries, territories and stroke patterns', modes: ['vessels'] },
+  { id: 'mri', label: 'MRI', hint: 'Scroll through slices with names', modes: ['mri'] },
   { id: 'lab', label: 'Lesion Lab', hint: 'Any lesion → its deficits', modes: ['lab'] },
   { id: 'practice', label: 'Practice', hint: 'Cases & flashcards', modes: ['cases', 'review'] },
   { id: 'course', label: 'Course', hint: 'Roadmap, study plan, syndrome library', modes: ['roadmap', 'library'] },
 ];
-const ALL: Mode[] = ['atlas', 'pathways', 'lab', 'cases', 'review', 'library', 'roadmap'];
-const is3D = (m: Mode) => m === 'atlas' || m === 'pathways' || m === 'lab';
+const ALL: Mode[] = ['atlas', 'pathways', 'vessels', 'mri', 'lab', 'cases', 'review', 'library', 'roadmap'];
+const is3D = (m: Mode) => m === 'atlas' || m === 'pathways' || m === 'lab' || m === 'vessels' || m === 'mri';
 const navOf = (m: Mode) => NAV.find(n => n.modes.includes(m))!;
 
 function readHash(): Mode { const h = location.hash.replace('#', '') as Mode; if (h === 'practice' as Mode) return 'cases'; if (h === 'course' as Mode) return 'roadmap'; return ALL.includes(h) ? h : 'pathways'; }
@@ -91,6 +95,8 @@ export function App() {
             <section className="stage" style={{ display: is3D(mode) ? undefined : 'none' }}>
               {mode === 'atlas' && scene && <AtlasPanel scene={scene} api={api} />}
               {mode === 'pathways' && scene && <PathwaysPanel scene={scene} api={api} pathway={pathway} setPathway={setPathway} />}
+              {mode === 'vessels' && scene && <VesselsPanel scene={scene} api={api} />}
+              {mode === 'mri' && scene && <MriPanel scene={scene} />}
               {mode === 'lab' && scene && <LabPanel scene={scene} model={model} api={api} state={lab} setState={setLab} />}
               <Viewport model={model} onScene={setScene} mode={mode} />
             </section>
@@ -116,6 +122,7 @@ function Welcome({ onClose, go }: { onClose: () => void; go: (m: Mode) => void }
   const steps: [string, string, Mode][] = [
     ['Watch a pathway', 'Pick a tract (e.g. Corticospinal). Only that tract lights up inside a see-through brain, with impulses flowing from start to end. Step through its stations with Next.', 'pathways'],
     ['Cut it', 'Press ✂ Cut here at any station. The signal stops at the cut and you get the patient’s findings — each with a “why?” that traces it back to the anatomy.', 'pathways'],
+    ['Vessels & MRI', 'Tap an artery to see its territory and the stroke it causes; scroll through MRI slices with every structure named.', 'vessels'],
     ['Lesion Lab', 'For any named syndrome (Weber, Wallenberg, Brown-Séquard…) or a lesion you place yourself: body map, eye movements, visual fields.', 'lab'],
     ['Practice', 'Cases localize step by step; flashcards come back on a spaced schedule. Course holds the 12-week plan and the reading list from your books.', 'cases'],
   ];

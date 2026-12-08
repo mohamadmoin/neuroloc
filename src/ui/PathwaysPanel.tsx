@@ -6,7 +6,8 @@ import { PATHWAY_SYSTEMS, SYSTEM_COLOR } from '../three/palette';
 import type { Element } from '../model/anatomy';
 import type { PathwayId } from '../content/types';
 import { presetById } from '../model/presets';
-import { synthesize, Finding } from '../model/findings';
+import { synthesize, ClinicalPicture } from '../model/findings';
+import { PatientCard } from './PatientCard';
 import { markVisited } from '../learning/store';
 import { Src } from './bits';
 
@@ -42,6 +43,7 @@ export function PathwaysPanel({ scene, api, pathway, setPathway }: { scene: Neur
 
   // landing: a beautiful default — the three big long tracts in a glass brain
   useEffect(() => {
+    scene.setLayer('labels', true);
     scene.showLesion(null, null); scene.highlight([]); scene.setMarkers([]);
     scene.setVisibleSystems(null);
     scene.glass(true);
@@ -78,11 +80,11 @@ export function PathwaysPanel({ scene, api, pathway, setPathway }: { scene: Neur
 
   const s = tour?.stops[stop];
   const preset = s?.preset ? presetById(s.preset) : undefined;
-  const findings: Finding[] = useMemo(() => {
-    if (!cut || !preset?.lesion) return [];
+  const pic: ClinicalPicture | null = useMemo(() => {
+    if (!cut || !preset?.lesion) return null;
     const res = scene.model.engine.evaluate(preset.lesion);
     scene.showLesion(preset.lesion, res);
-    return synthesize(res, scene.model.visualGrid).findings.filter(f => !f.minor);
+    return synthesize(res, scene.model.visualGrid);
   }, [cut, preset]);
   useEffect(() => { if (!cut) scene.showLesion(null, null); }, [cut]);
 
@@ -132,12 +134,7 @@ export function PathwaysPanel({ scene, api, pathway, setPathway }: { scene: Neur
           <b>{preset.title}</b>
           <p className="small muted">{preset.where}. The red marks the damage; signals stop at the cut and the grey segment beyond it is silent.</p>
           <h4>What the patient has</h4>
-          {findings.length ? findings.slice(0, 10).map(f => (
-            <div key={f.id} className={`finding ${open === f.id ? 'open' : ''}`} onMouseEnter={() => scene.highlight(f.els)} onMouseLeave={() => scene.highlight([])}>
-              <button onClick={() => setOpen(open === f.id ? null : f.id)}><span>{f.text}</span><em>why?</em></button>
-              {open === f.id && <p className="why">{f.why}</p>}
-            </div>
-          )) : <p className="small">Findings for this site are listed in the Lesion Lab.</p>}
+          {pic && <PatientCard pic={pic} onHover={f => scene.highlight(f ? f.els : [])} />}
           <button className="link" onClick={() => api.openPreset(preset.id)}>Open the full analysis (body map, eyes, visual fields) →</button>
         </div>
       )}

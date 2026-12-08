@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import type { V3 } from '../model/vec';
 import type { NeuroScene } from '../three/Scene';
 import type { Model } from '../model/world';
 import type { AppApi } from '../App';
@@ -11,6 +12,8 @@ import { syndromeNotes } from '../content/syndromes';
 import { ETIOLOGY } from '../content/etiology';
 import { curriculum } from '../content/curriculum';
 import { BodyMap } from './BodyMap';
+import { PatientCard } from './PatientCard';
+import { MriView } from './MriView';
 import { EyeGrid } from './EyeGrid';
 import { VisualFields } from './VisualFields';
 import { Confidence, Src, shuffle } from './bits';
@@ -19,7 +22,7 @@ import type { PresetId, ModuleId, Etiology } from '../content/types';
 
 const CAT_ORDER: Category[] = ['motor', 'sensory', 'cranial', 'eye', 'visual', 'cerebellar', 'movement', 'cognitive', 'autonomic', 'other'];
 const CAT_LABEL: Record<Category, string> = { motor: 'Motor', sensory: 'Sensory', cranial: 'Cranial nerves', eye: 'Eye movements & pupils', visual: 'Vision', cerebellar: 'Coordination', movement: 'Movement disorder', cognitive: 'Higher function', autonomic: 'Autonomic', other: 'Other' };
-type Tab = 'findings' | 'body' | 'eyes' | 'fields' | 'notes' | 'etiology' | 'compare';
+type Tab = 'findings' | 'mri' | 'body' | 'eyes' | 'fields' | 'notes' | 'etiology' | 'compare';
 
 function moduleOfPreset(p: Preset | null): ModuleId {
   if (!p) return 'm13-integration';
@@ -117,7 +120,7 @@ export function Results({ scene, model, preset, picture, pns, lesion, api, free 
       {showResults && (
         <>
           <div className="tabs scroll">
-            {(['findings', 'body', 'eyes', 'fields', 'notes', 'etiology', 'compare'] as Tab[]).map(t => <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{{ findings: 'Findings', body: 'Body map', eyes: 'Eyes', fields: 'Visual fields', notes: 'Syndrome notes', etiology: 'Lesion type', compare: 'Compare' }[t]}</button>)}
+            {(['findings', 'mri', 'notes', 'etiology', 'compare'] as Tab[]).map(t => <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{{ findings: 'The patient', mri: 'On MRI', body: 'Body map', eyes: 'Eyes', fields: 'Visual fields', notes: 'Syndrome notes', etiology: 'Lesion type', compare: 'Compare' }[t]}</button>)}
           </div>
 
           {tab === 'findings' && (
@@ -125,7 +128,8 @@ export function Results({ scene, model, preset, picture, pns, lesion, api, free 
               {lesion?.irritative && picture && <div className="card warn"><b>Irritative (positive) phenomena</b><ul>{irritative(picture).map(t => <li key={t}>{t}</li>)}</ul><p className="small muted">If the same area were destroyed, the deficits below would result.</p></div>}
               {preset?.pattern && <div className="card"><b>{preset.pattern.title}</b><ul>{preset.pattern.findings.map(f => <li key={f}>{f}</li>)}</ul><p className="small muted">Diffuse neuromuscular patterns are recognized by DISTRIBUTION (proximal/distal, ocular/bulbar), reflexes and sensation rather than by a single site.</p></div>}
               {pns && <PnsResultView r={pns} />}
-              {picture && CAT_ORDER.map(cat => {
+              {picture && <PatientCard pic={picture} onHover={f => hl(f)} />}
+              {picture && picture.findings.length > 0 && <details className="rule"><summary>All findings as a list (grouped)</summary>{CAT_ORDER.map(cat => {
                 const fs = picture.findings.filter(f => f.category === cat);
                 if (!fs.length) return null;
                 return (
@@ -140,9 +144,11 @@ export function Results({ scene, model, preset, picture, pns, lesion, api, free 
                   </div>
                 );
               })}
+              </details>}
               {picture && !picture.findings.length && !pns && <p className="muted">No deficit: the lesion does not interrupt any modeled structure (try a larger radius, or a different site). Clinically silent lesions are common in non-eloquent regions.</p>}
             </div>
           )}
+          {tab === 'mri' && <MriView key={preset?.id ?? 'custom'} scene={scene} lesion={lesion} compact initialAxis="z" focus={preset?.focus ?? (lesion?.parts.find(p => p.shape === 'sphere') as { center?: V3 } | undefined)?.center} />}
           {tab === 'body' && picture && <BodyMap map={picture.body} />}
           {tab === 'eyes' && picture && <EyeGrid st={picture.eye} />}
           {tab === 'fields' && picture && <VisualFields v={picture.visual} />}

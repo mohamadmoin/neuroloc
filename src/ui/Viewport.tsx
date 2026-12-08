@@ -11,6 +11,8 @@ export function Viewport({ model, onScene, mode }: { model: Model; onScene: (s: 
   const ref = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<NeuroScene | null>(null);
   const [hover, setHover] = useState<{ info: PickInfo; x: number; y: number } | null>(null);
+  const [names, setNames] = useState(true);
+  const [flow, setFlow] = useState(true);
 
   useEffect(() => {
     if (!ref.current || sceneRef.current) return;
@@ -33,6 +35,8 @@ export function Viewport({ model, onScene, mode }: { model: Model; onScene: (s: 
     <div className="viewport">
       <div className="canvas-host" ref={ref} />
       <div className="views scroll">
+        <button className={names ? 'on' : ''} onClick={() => { const n = !names; setNames(n); sceneRef.current?.setLayer('labels', n); }}>Names</button>
+        <button className={flow ? 'on' : ''} onClick={() => { const n = !flow; setFlow(n); sceneRef.current?.setFlow(n); }}>{flow ? 'Pause' : 'Play'} signals</button>
         {VIEWS.map(([v, l]) => <button key={v} onClick={() => sceneRef.current?.view(v)}>{l}</button>)}
       </div>
       {hover && (
