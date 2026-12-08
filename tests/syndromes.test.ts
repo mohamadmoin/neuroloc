@@ -13,7 +13,7 @@ const run = (id: PresetId) => {
 const expectations: [PresetId, RegExp[], RegExp[]][] = [
   ['weber', [/Right hemiparesis/, /Left oculomotor palsy/], [/ataxia/]],
   ['benedikt', [/Left oculomotor palsy/, /Right (limb ataxia|rubral)/], [/hemiparesis/]],
-  ['parinaud', [/up-gaze) palsy/, /light–near/], [/hemiparesis/]],
+  ['parinaud', [/up-gaze\) palsy/, /light–near/], [/hemiparesis/]],
   ['millard-gubler', [/Right hemiparesis/, /Left peripheral \(LMN\) facial palsy/, /Left abducens palsy/], [/gaze palsy/]],
   ['foville', [/gaze palsy to the left/, /Left peripheral \(LMN\) facial/, /Right hemiparesis/], []],
   ['locked-in', [/LOCKED-IN/], [/up-gaze/]],
