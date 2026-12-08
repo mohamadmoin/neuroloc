@@ -8,6 +8,7 @@ import { describe, expect, test } from 'vitest';
 import { loadModel } from './harness';
 import { PRESETS } from '../src/model/presets';
 import { synthesize } from '../src/model/findings';
+import { sideSummary } from '../src/ui/BodyMap';
 
 type S = 'L' | 'R';
 const opp = (s: S): S => (s === 'L' ? 'R' : 'L');
@@ -70,5 +71,19 @@ describe('laterality of every one-sided preset', () => {
     expect(pic.body.umn.R.size).toBeGreaterThan(0);
     expect(pic.body.umn.L.size).toBe(0);
     expect(pic.findings.some(f => /right homonymous hemianopia/i.test(f.text))).toBe(true);
+  });
+  test('plain-language side summaries (crossed signs named explicitly)', () => {
+    const sum = (id: string) => Object.fromEntries(sideSummary(synthesize(m.engine.evaluate(PRESETS.find(x => x.id === id)!.lesion!), m.visualGrid).body));
+    const w = sum('wallenberg-l');
+    expect(w['Weak']).toBeUndefined();
+    expect(w['Ataxic']).toBe('LEFT limbs');
+    expect(w['Pain and temperature lost']).toBe('RIGHT arm, trunk and leg; LEFT face');
+    const bs = sum('brown-sequard-t8-l');
+    expect(bs['Weak']).toBe('LEFT leg (below T8)');
+    expect(bs['Vibration and position lost']).toMatch(/^LEFT/);
+    expect(bs['Pain and temperature lost']).toMatch(/^RIGHT leg \(below T(9|10)\); LEFT T8/);
+    const mca = sum('mca-stem-l');
+    expect(mca['Weak']).toBe('RIGHT face + arm, trunk and leg');
+    expect(sum('aca-l')['Weak']).toMatch(/^RIGHT leg/);
   });
 });

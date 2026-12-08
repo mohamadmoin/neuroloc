@@ -355,5 +355,6 @@ input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
 .group__items { margin: 0 0 var(--s-2) var(--s-5); }
 .res-head .row { margin-bottom: var(--s-1); }
 .bm-side { font: var(--fw-bold) 15px var(--font-sans); fill: var(--text-1); }
-.bm-summary { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 var(--s-1); font-size: var(--fs-sm); color: var(--text-2); }
+.bm-summary { grid-column: 1 / -1; list-style: none; padding: 0; display: grid; gap: 2px; margin: 0 0 var(--s-2); font-size: var(--fs-sm); color: var(--text-2); }
+.bm-summary li { margin: 0; }
 .bm-summary b { color: var(--text-1); }

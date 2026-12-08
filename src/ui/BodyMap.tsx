@@ -72,17 +72,54 @@ function Figure({ map, kind, title }: { map: BM; kind: 'motor' | 'sensory'; titl
   );
 }
 
-const sidesOf = (a: Set<unknown>[], b: Set<unknown>[]) => {
-  const r = a.some(x => x.size > 0), l = b.some(x => x.size > 0);
-  return r && l ? 'both sides' : r ? 'RIGHT side' : l ? 'LEFT side' : null;
-};
+const FACE = new Set(['V1', 'V2', 'V3', 'face-upper', 'face-lower']);
+const ORDER = [...Array.from({ length: 8 }, (_, i) => `C${i + 1}`), ...Array.from({ length: 12 }, (_, i) => `T${i + 1}`), ...Array.from({ length: 5 }, (_, i) => `L${i + 1}`), ...Array.from({ length: 5 }, (_, i) => `S${i + 1}`)];
+type SideSet = { L: Set<string>; R: Set<string> };
+
+/** Extent of one side in words: "face", "whole body", "below T10", "T8 band", "face + whole body". */
+function extent(segs: Set<string>): string | null {
+  const face = [...segs].some(g => FACE.has(g));
+  const idx = [...segs].map(g => ORDER.indexOf(g)).filter(i => i >= 0).sort((a, b) => a - b);
+  let body: string | null = null;
+  if (idx.length) {
+    const top = ORDER[idx[0]], bottom = ORDER[idx[idx.length - 1]];
+    const toSacral = idx[idx.length - 1] >= ORDER.indexOf('S2');
+    const has = (from: string, to: string) => idx.some(i => i >= ORDER.indexOf(from) && i <= ORDER.indexOf(to));
+    const arm = has('C5', 'T1'), leg = has('L2', 'S1');
+    const level = toSacral ? `below ${top}` : top === bottom ? `${top} band` : `${top}–${bottom} band`;
+    const limbs = arm && leg ? 'arm and leg' : arm ? 'arm' : leg ? 'leg' : null;
+    body = toSacral && idx[0] <= ORDER.indexOf('C4') ? 'arm, trunk and leg' : limbs ? `${limbs} (${level})` : level;
+  }
+  return face && body ? `face + ${body}` : face ? 'face' : body;
+}
+/** Per-side description, from the patient's point of view; null if nothing on either side. */
+function describe(sets: SideSet[]): string | null {
+  const side = (k: 'L' | 'R') => { const u = new Set<string>(); sets.forEach(x => x[k].forEach(g => u.add(g))); return extent(u); };
+  const r = side('R'), l = side('L');
+  if (r && l && r === l) return r.startsWith('leg') ? `both legs${r.slice(3)}` : r.startsWith('arm and leg') ? `all four limbs${r.slice(11)}` : `both sides, ${r}`;
+  return [r && `RIGHT ${r}`, l && `LEFT ${l}`].filter(Boolean).join('; ') || null;
+}
+/** Plain-language side summary used above the body map and in tests. */
+export function sideSummary(map: BM): [string, string][] {
+  const out: [string, string][] = [];
+  const weak = describe([map.umn as SideSet, map.lmn as SideSet]); if (weak) out.push(['Weak', weak]);
+  const ataxSides = (['R', 'L'] as const).filter(k => map.ataxia[k].size > 0);
+  if (ataxSides.length) {
+    const masked = ataxSides.every(k => map.umn[k].size + map.lmn[k].size > 6);   // cannot be tested in weak limbs
+    const where = ataxSides.length === 2 ? 'both sides' : `${ataxSides[0] === 'R' ? 'RIGHT' : 'LEFT'} limbs`;
+    out.push(['Ataxic', masked ? `${where} (masked by the weakness)` : where]);
+  }
+  const pt = describe([map.pt as SideSet]), dc = describe([map.dc as SideSet]);
+  if (pt && pt === dc) out.push(['All sensation lost', pt]);
+  else { if (pt) out.push(['Pain and temperature lost', pt]); if (dc) out.push(['Vibration and position lost', dc]); }
+  return out;
+}
 
 export function BodyMap({ map }: { map: BM }) {
-  const motor = sidesOf([map.umn.R, map.lmn.R, map.ataxia.R], [map.umn.L, map.lmn.L, map.ataxia.L]);
-  const sens = sidesOf([map.pt.R, map.dc.R], [map.pt.L, map.dc.L]);
+  const summary = sideSummary(map);
   return (
     <div className="bodymaps">
-      {(motor || sens) && <p className="bm-summary">{motor && <span><b>Weak / ataxic:</b> patient's {motor}</span>}{sens && <span><b>Sensory loss:</b> patient's {sens}</span>}</p>}
+      {summary.length > 0 && <ul className="bm-summary" aria-label="Affected sides, from the patient's point of view">{summary.map(([k, v]) => <li key={k}><b>{k}:</b> {v}</li>)}</ul>}
       <Figure map={map} kind="motor" title="Motor" />
       <Figure map={map} kind="sensory" title="Sensory" />
       <div className="legend small">

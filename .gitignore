@@ -5,3 +5,4 @@ _asset_cache/
 _reference_sources/
 *.log
 *.tsbuildinfo
+launch/
