@@ -132,6 +132,7 @@ function Welcome({ onClose, go }: { onClose: () => void; go: (m: Mode) => void }
         <h2>How to use NeuroLoc — 30 seconds</h2>
         <ol>{steps.map(([t, d, m]) => <li key={t}><b>{t}.</b> {d} <button className="link" onClick={() => { go(m); onClose(); }}>Go →</button></li>)}</ol>
         <p className="small muted">Rotate with one finger or the mouse, pinch or scroll to zoom. Everything else is optional.</p>
+        <p className="tiny-note">For education only, not for clinical decisions. Brain data: FreeSurfer fsaverage/Destrieux, Harvard–Oxford, AAL3 and ICBM 2009 MNI152; <a href="https://github.com/mohamadmoin/neuroloc/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noreferrer">credits &amp; licences</a>.</p>
         <button className="primary" onClick={onClose}>Start with a pathway</button>
       </div>
     </div>

@@ -283,7 +283,7 @@ export const curriculum: CurriculumModule[] = [
       {
         term: 'Postsynaptic NMJ: myasthenia gravis',
         explanation:
-          'Fatigable, fluctuating weakness, worse with use and later in the day. Ptosis and/or diplopia are the presenting features in over half of patients; bulbar, neck and proximal limb muscles follow. Pupils, sensation and reflexes are normal.',
+          'Fatigable, fluctuating weakness, worse with use and later in the day. Most patients first notice droopy lids or double vision; weakness of bulbar, neck and proximal limb muscles comes next. Pupils, sensation and reflexes are normal.',
         source: U_MG,
       },
       {
@@ -1084,7 +1084,7 @@ export const curriculum: CurriculumModule[] = [
       {
         term: 'HINTS in the acute vestibular syndrome',
         explanation:
-          'In continuous acute vertigo with spontaneous nystagmus, a normal head impulse test, direction-changing nystagmus or a skew deviation suggests a central lesion; the head impulse test is normal in most isolated cerebellar infarcts. New unilateral hearing loss suggests AICA ischemia. HINTS does not apply to episodic or positional vertigo.',
+          'When vertigo is acute, continuous and accompanied by spontaneous nystagmus, think central if any one of three signs is present: an intact head impulse, nystagmus that reverses direction with gaze, or skew deviation. A cerebellar stroke usually leaves the head impulse intact. New unilateral hearing loss suggests AICA ischemia. HINTS does not apply to episodic or positional vertigo.',
         source: U_VERTIGO,
       },
       {
@@ -1512,7 +1512,7 @@ export const curriculum: CurriculumModule[] = [
       {
         term: 'Ocular reflexes',
         explanation:
-          'Full conjugate oculocephalic responses and tonic deviation toward the ear irrigated with cold water indicate an intact pontomesencephalic tegmentum. In an awake or psychogenically unresponsive person cold calorics produce nystagmus with the fast phase away from the irrigated ear. Dysconjugate responses localize to the brainstem.',
+          'Full conjugate oculocephalic responses and tonic deviation toward the ear irrigated with cold water indicate an intact pontomesencephalic tegmentum. If the patient is actually awake (e.g. psychogenic unresponsiveness), cold water instead triggers nystagmus beating toward the opposite ear. Dysconjugate responses localize to the brainstem.',
         source: U_COMA,
       },
       {

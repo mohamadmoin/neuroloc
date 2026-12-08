@@ -21,9 +21,8 @@ Assets are rebuilt with `tools/*.py` and are already built into `public/assets`.
 ## Online
 Every push to `main` builds the site and deploys it to GitHub Pages: https://mohamadmoin.github.io/neuroloc/
 
-## Data and credits
-- Cortical surface: FreeSurfer fsaverage6, with the Destrieux 2009 parcellation.
-- Subcortical structures: Harvard–Oxford atlas (FSL) and AAL3.
-- MRI: ICBM 2009 / MNI152 T1 template (© McConnell Brain Imaging Centre, McGill University).
-- Clinical content is written in our own words, with citations to standard texts (Harrison's, Merritt's, UpToDate) and the primary literature.
-- For education only. It is not a clinical decision tool.
+## Licence and credits
+- **Code:** MIT (see `LICENSE`).
+- **Brain data:** derived from FreeSurfer fsaverage6 + Destrieux, the Harvard–Oxford atlas, AAL3 and the ICBM 2009 MNI152 template. Each keeps its own licence; see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+- **Clinical text:** written for this project in our own words, with citations for further reading. Nothing is copied from the cited books or UpToDate.
+- **Use:** free and non-commercial. For education only; it is not a clinical decision tool.

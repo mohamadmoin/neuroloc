@@ -218,7 +218,7 @@ export const cases: ClinicalCase[] = [
       {
         prompt: 'Step 4 - What must be searched for next?',
         options: [
-          { text: 'Small cell lung cancer (CT chest, then PET if negative)', correct: true, feedback: 'Correct. About half of LEMS cases are paraneoplastic, and most of those are small cell lung carcinoma, which expresses voltage-gated calcium channels. The neurologic syndrome often precedes tumor detection, so surveillance continues if the first scan is negative.' },
+          { text: 'Small cell lung cancer (CT chest, then PET if negative)', correct: true, feedback: 'Correct. Roughly 50% of Lambert-Eaton cases arise from a cancer, usually a small cell lung carcinoma, which expresses voltage-gated calcium channels. The neurologic syndrome often precedes tumor detection, so surveillance continues if the first scan is negative.' },
           { text: 'Thymoma', correct: false, feedback: 'Thymoma associates with AChR-positive MG, not LEMS.' },
           { text: 'Ovarian teratoma', correct: false, feedback: 'Teratoma associates with anti-NMDA receptor encephalitis.' },
           { text: 'No search needed; LEMS is usually idiopathic', correct: false, feedback: 'A heavy smoker with weight loss has high paraneoplastic risk; failing to look for SCLC is a serious omission.' },
@@ -1126,7 +1126,7 @@ export const cases: ClinicalCase[] = [
       vessel: 'Anterior spinal artery via the artery of Adamkiewicz (great anterior radiculomedullary artery)',
     },
     explanation:
-      'Sudden paraplegia with loss of pain and temperature below a thoracic level, retention, and preserved vibration and proprioception is anterior cord syndrome. The anterior spinal artery supplies the anterior two-thirds of the cord (anterior horns, lateral corticospinal and spinothalamic tracts); the dorsal columns get blood from the posterior spinal arteries and survive. The thoracic cord relies on few radiculomedullary feeders, the largest being the artery of Adamkiewicz from the lower thoracic/upper lumbar aorta, which explains the vulnerability to aortic surgery, dissection and hypotension. The initial flaccid areflexia is spinal shock.',
+      'Sudden paraplegia with loss of pain and temperature below a thoracic level, retention, and preserved vibration and proprioception is anterior cord syndrome. The front two-thirds of the cord (anterior horns, lateral corticospinal and spinothalamic tracts) depends on the anterior spinal artery; the dorsal columns get blood from the posterior spinal arteries and survive. The thoracic cord relies on few radiculomedullary feeders, the largest being the artery of Adamkiewicz from the lower thoracic/upper lumbar aorta, which explains the vulnerability to aortic surgery, dissection and hypotension. The initial flaccid areflexia is spinal shock.',
     findingMap: [
       { finding: 'Flaccid paraplegia', structure: 'Bilateral lateral corticospinal tracts (+ anterior horns at the infarct level)', why: 'Both lie in ASA territory; flaccidity is spinal shock acutely.' },
       { finding: 'Pain/temperature loss below T6', structure: 'Bilateral spinothalamic tracts and anterior white commissure', why: 'In the anterolateral cord supplied by the ASA.' },

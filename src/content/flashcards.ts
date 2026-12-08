@@ -2508,7 +2508,7 @@ export const flashcards: Flashcard[] = [
     module: 'm9-basal-ganglia-thalamus',
     front: 'Contralateral hemisensory loss and homonymous hemianopia without weakness. Which vascular territory?',
     back: 'PCA occlusion proximal to the thalamogeniculate branches (lateral thalamus + occipital cortex).',
-    why: 'The combination of hemisensory loss and hemianopia without paralysis is virtually diagnostic of PCA territory infarction.',
+    why: 'Hemianopia plus hemisensory loss with strength intact points almost uniquely to a posterior cerebral artery infarct: occipital cortex and lateral thalamus share that supply, the motor pathway does not.',
     tags: ['high-yield', 'discriminator'],
     preset: 'pca-l',
     source: U_POST,
