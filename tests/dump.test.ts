@@ -5,7 +5,8 @@ import { PRESETS } from '../src/model/presets';
 import { synthesize } from '../src/model/findings';
 import { evaluatePns } from '../src/model/pns';
 
-test('dump all presets', () => {
+// Dev helper: OUT=presets.txt npx vitest run tests/dump.test.ts
+test.skipIf(!process.env.OUT)('dump all presets', () => {
   const t0 = Date.now();
   const m = loadModel();
   const lines: string[] = [`model built in ${Date.now() - t0} ms, elements=${m.elements.length}, points=${m.elements.reduce((a, e) => a + e.pts.length, 0)}`];
@@ -29,5 +30,5 @@ test('dump all presets', () => {
       lines.push(`  reflex: ${r.reflexes.join('; ')}`);
     }
   }
-  writeFileSync(process.env.OUT ?? 'C:/Users/Asus/AppData/Local/Temp/claude/s/938077402766/scratchpad/presets.txt', lines.join('\n'));
+  writeFileSync(process.env.OUT!, lines.join('\n'));
 }, 600000);
