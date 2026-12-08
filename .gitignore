@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.venv-assets/
+_asset_cache/
+_reference_sources/
+*.log
