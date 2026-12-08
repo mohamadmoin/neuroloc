@@ -2,9 +2,10 @@
  * Turns the engine's lost services into a clinical picture: findings with side, category,
  * a mechanistic "why" (structure → deficit) and the element ids to highlight in 3D.
  */
-import { EvalResult, Hit } from './engine';
+import { EvalResult, Hit, worldToLocal } from './engine';
 import { Side, opp, sideWord, Service, FnCode, MotorTarget, SensPart, Fiber } from './anatomy';
-import { SEGMENTS, Segment } from './neuraxis';
+import { SEGMENTS, Segment, CORD_TOP } from './neuraxis';
+import type { V3 } from './vec';
 
 export type Category = 'motor' | 'sensory' | 'cranial' | 'eye' | 'visual' | 'cerebellar' | 'cognitive' | 'autonomic' | 'movement' | 'other';
 export interface Finding { id: string; category: Category; text: string; why: string; side?: Side | 'B'; els: string[]; minor?: boolean }
@@ -49,18 +50,21 @@ export interface BodyMap {
   pt: Record<Side, Set<string>>;
   dc: Record<Side, Set<string>>;
   ataxia: Record<Side, Set<string>>;
+  /** true when the lesion is in the spinal cord or roots: deficits are then described by level ("below T8"), not only by limb */
+  spinal?: boolean;
 }
 
 export function synthesize(res: EvalResult, visualGrid: Record<Side, { az: number; el: number }[]>, dominant: Side = 'L'): ClinicalPicture {
   const F: Finding[] = [];
   const lost = res.lost;
+  const atCordLevel = (h: Hit) => { const el = h.el as { pts?: V3[] }; const p = el.pts?.[h.atIdx ?? 0]; return !!p && worldToLocal(p)[0] >= CORD_TOP - 2; };
   const by = <T extends Service['t']>(t: T) => lost.filter(l => l.svc.t === t) as { svc: Extract<Service, { t: T }>; hit: Hit }[];
   const fn = (code: FnCode, side?: Side) => lost.filter(l => l.svc.t === 'fn' && l.svc.code === code && (side === undefined || l.svc.side === side)) as { svc: Extract<Service, { t: 'fn' }>; hit: Hit }[];
   const hasFn = (code: FnCode, side?: Side, minW = 0.99) => fn(code, side).reduce((a, l) => a + (l.svc.weight ?? 1), 0) >= minW;
   const elsOf = (arr: { hit: Hit }[]) => uniq(arr.map(a => a.hit.el.id));
   const firstWhy = (arr: { hit: Hit }[], max = 2) => uniq(arr.map(a => `${a.hit.el.name.replace(/ \(.*\)$/, '')}${whereHit(a.hit)}`)).slice(0, max).join('; ');
 
-  const body: BodyMap = { umn: { L: new Set(), R: new Set() }, lmn: { L: new Set(), R: new Set() }, pt: { L: new Set(), R: new Set() }, dc: { L: new Set(), R: new Set() }, ataxia: { L: new Set(), R: new Set() } };
+  const body: BodyMap = { umn: { L: new Set(), R: new Set() }, lmn: { L: new Set(), R: new Set() }, pt: { L: new Set(), R: new Set() }, dc: { L: new Set(), R: new Set() }, ataxia: { L: new Set(), R: new Set() }, spinal: lost.some(l => atCordLevel(l.hit)) };
 
   // ---------------------------------------------------------------- UMN
   const umn = by('umn');

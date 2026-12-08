@@ -2,6 +2,16 @@
 
 All notable changes. Versions follow [semver](https://semver.org); each version has a git tag and a GitHub Release.
 
+## 2.0.2 — Light by default
+
+### Changed
+- **Light theme is the default.** The theme button cycles light → dark → follow the device, and the choice is saved only when the user clicks it. Before, every visit saved "follow device", which overrode any default.
+- **The 3D stage stays dark in both themes, by design.** Tested against a light background: the see-through brain, the moving signals and the lesion markers lose contrast.
+
+### Fixed
+- **Body map summary:** spinal levels ("below T8") are used only for spinal cord and root lesions; brain lesions are described by limb ("RIGHT leg").
+- **`npm run audit:contrast`** failed to start (wrong module path).
+
 ## 2.0.1 — Accuracy pass and loading fix
 
 ### Fixed

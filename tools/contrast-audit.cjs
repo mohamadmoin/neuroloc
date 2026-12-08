@@ -1,6 +1,6 @@
 // Contrast audit (WCAG AA) of every visible text element, per route and theme.
 // Usage: npm run dev, then: node tools/contrast-audit.cjs . [routes] [themes]   (needs Microsoft Edge; uses playwright-core)
-const { chromium } = require(process.argv[2] + '/node_modules/playwright-core');
+const { chromium } = require(require('path').resolve(process.argv[2] || '.', 'node_modules', 'playwright-core'));
 const routes = (process.argv[3] || 'pathways,vessels,mri,lab,cases,review,roadmap,library,design').split(',');
 const themes = (process.argv[4] || 'dark,light').split(',');
 (async () => {
@@ -8,7 +8,7 @@ const themes = (process.argv[4] || 'dark,light').split(',');
   for (const theme of themes) for (const r of routes) {
     const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: theme });
     const p = await ctx.newPage();
-    await p.addInitScript(t => { localStorage.setItem('neuroloc.welcomed', '1'); localStorage.setItem('neuroloc.theme', t); }, theme);
+    await p.addInitScript(t => { localStorage.setItem('neuroloc.welcomed', '1'); localStorage.setItem('neuroloc.theme.v2', t); }, theme);
     await p.goto('' + (process.env.BASE || 'http://localhost:5173/') + '#' + r);
     await p.waitForFunction(() => !document.querySelector('.loading'), null, { timeout: 120000 }).catch(() => {});
     await p.waitForTimeout(r === 'lab' ? 500 : 1500);

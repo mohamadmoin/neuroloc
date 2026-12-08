@@ -39,7 +39,7 @@ Every colour, size and duration comes from a token. Components never use raw val
 | Elevation | `--e-1/2/3` | Cards are flat; only overlays and floating toolbars lift |
 | Motion | `--t-fast` 120 ms, `--t-base` 200 ms, `--t-slow` 320 ms, `--ease` | Set to 0 when the OS asks for reduced motion |
 
-**Themes.** By default the app follows the device (light or dark) through `light-dark()`. The top-bar button cycles through device, dark and light, and the choice is stored per device. Light-theme accent, status and category colours are darker, so they keep AA contrast on white.
+**Themes.** Light is the default. The top-bar button cycles light → dark → follow the device; the choice is stored per device only after the user clicks it. The 3D stage stays dark in every theme, so anatomy reads the same everywhere. Light-theme accent, status and category colours are darker, so they keep AA contrast on white.
 
 ## 4. Iconography (`src/design/Icon.tsx`)
 

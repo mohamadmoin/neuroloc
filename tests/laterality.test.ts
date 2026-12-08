@@ -84,6 +84,6 @@ describe('laterality of every one-sided preset', () => {
     expect(bs['Pain and temperature lost']).toMatch(/^RIGHT leg \(below T(9|10)\); LEFT T8/);
     const mca = sum('mca-stem-l');
     expect(mca['Weak']).toBe('RIGHT face + arm, trunk and leg');
-    expect(sum('aca-l')['Weak']).toMatch(/^RIGHT leg/);
+    expect(sum('aca-l')['Weak']).toBe('RIGHT leg');   // cortical lesion: limb only, no cord level
   });
 });

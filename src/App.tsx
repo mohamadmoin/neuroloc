@@ -31,7 +31,7 @@ const NAV: { id: Nav; label: string; hint: string; icon: IconName; modes: Mode[]
   { id: 'course', label: 'Course', hint: 'Roadmap, study plan, syndrome library', icon: 'course', modes: ['roadmap', 'library', 'design'] },
 ];
 const ALL: Mode[] = ['atlas', 'pathways', 'vessels', 'mri', 'lab', 'cases', 'review', 'library', 'roadmap', 'design'];
-const THEME_NEXT: Record<ThemePref, ThemePref> = { system: 'dark', dark: 'light', light: 'system' };
+const THEME_NEXT: Record<ThemePref, ThemePref> = { light: 'dark', dark: 'system', system: 'light' };
 const THEME_ICON: Record<ThemePref, IconName> = { system: 'auto', dark: 'moon', light: 'sun' };
 const is3D = (m: Mode) => m === 'atlas' || m === 'pathways' || m === 'lab' || m === 'vessels' || m === 'mri';
 const navOf = (m: Mode) => NAV.find(n => n.modes.includes(m))!;
@@ -101,7 +101,7 @@ export function App() {
           ))}
         </nav>
         <div className="top__actions">
-          <IconButton icon={THEME_ICON[theme]} label={`Theme: ${theme === 'system' ? 'follow device' : theme} (click to change)`} onClick={() => { const t = THEME_NEXT[theme]; applyTheme(t); setTheme(t); }} />
+          <IconButton icon={THEME_ICON[theme]} label={`Theme: ${theme === 'system' ? 'follow device' : theme} (click to change)`} onClick={() => { const t = THEME_NEXT[theme]; applyTheme(t, true); setTheme(t); }} />
           <IconButton icon="help" label="How to use NeuroLoc" onClick={() => setWelcome(true)} />
         </div>
       </header>

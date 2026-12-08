@@ -77,7 +77,7 @@ const ORDER = [...Array.from({ length: 8 }, (_, i) => `C${i + 1}`), ...Array.fro
 type SideSet = { L: Set<string>; R: Set<string> };
 
 /** Extent of one side in words: "face", "whole body", "below T10", "T8 band", "face + whole body". */
-function extent(segs: Set<string>): string | null {
+function extent(segs: Set<string>, spinal = true): string | null {
   const face = [...segs].some(g => FACE.has(g));
   const idx = [...segs].map(g => ORDER.indexOf(g)).filter(i => i >= 0).sort((a, b) => a - b);
   let body: string | null = null;
@@ -88,13 +88,14 @@ function extent(segs: Set<string>): string | null {
     const arm = has('C5', 'T1'), leg = has('L2', 'S1');
     const level = toSacral ? `below ${top}` : top === bottom ? `${top} band` : `${top}–${bottom} band`;
     const limbs = arm && leg ? 'arm and leg' : arm ? 'arm' : leg ? 'leg' : null;
-    body = toSacral && idx[0] <= ORDER.indexOf('C4') ? 'arm, trunk and leg' : limbs ? `${limbs} (${level})` : level;
+    // spinal lesions are described by level (clinically meaningful); brain lesions by limb only
+    body = toSacral && idx[0] <= ORDER.indexOf('C4') ? 'arm, trunk and leg' : limbs ? (spinal ? `${limbs} (${level})` : limbs) : level;
   }
   return face && body ? `face + ${body}` : face ? 'face' : body;
 }
 /** Per-side description, from the patient's point of view; null if nothing on either side. */
-function describe(sets: SideSet[]): string | null {
-  const side = (k: 'L' | 'R') => { const u = new Set<string>(); sets.forEach(x => x[k].forEach(g => u.add(g))); return extent(u); };
+function describe(sets: SideSet[], spinal = true): string | null {
+  const side = (k: 'L' | 'R') => { const u = new Set<string>(); sets.forEach(x => x[k].forEach(g => u.add(g))); return extent(u, spinal); };
   const r = side('R'), l = side('L');
   if (r && l && r === l) return r.startsWith('leg') ? `both legs${r.slice(3)}` : r.startsWith('arm and leg') ? `all four limbs${r.slice(11)}` : `both sides, ${r}`;
   return [r && `RIGHT ${r}`, l && `LEFT ${l}`].filter(Boolean).join('; ') || null;
@@ -102,14 +103,15 @@ function describe(sets: SideSet[]): string | null {
 /** Plain-language side summary used above the body map and in tests. */
 export function sideSummary(map: BM): [string, string][] {
   const out: [string, string][] = [];
-  const weak = describe([map.umn as SideSet, map.lmn as SideSet]); if (weak) out.push(['Weak', weak]);
+  const sp = map.spinal !== false;
+  const weak = describe([map.umn as SideSet, map.lmn as SideSet], sp); if (weak) out.push(['Weak', weak]);
   const ataxSides = (['R', 'L'] as const).filter(k => map.ataxia[k].size > 0);
   if (ataxSides.length) {
     const masked = ataxSides.every(k => map.umn[k].size + map.lmn[k].size > 6);   // cannot be tested in weak limbs
     const where = ataxSides.length === 2 ? 'both sides' : `${ataxSides[0] === 'R' ? 'RIGHT' : 'LEFT'} limbs`;
     out.push(['Ataxic', masked ? `${where} (masked by the weakness)` : where]);
   }
-  const pt = describe([map.pt as SideSet]), dc = describe([map.dc as SideSet]);
+  const pt = describe([map.pt as SideSet], sp), dc = describe([map.dc as SideSet], sp);
   if (pt && pt === dc) out.push(['All sensation lost', pt]);
   else { if (pt) out.push(['Pain and temperature lost', pt]); if (dc) out.push(['Vibration and position lost', dc]); }
   return out;
