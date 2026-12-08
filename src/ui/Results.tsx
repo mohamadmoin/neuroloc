@@ -18,6 +18,7 @@ import { EyeGrid } from './EyeGrid';
 import { VisualFields } from './VisualFields';
 import { Confidence, Src, shuffle } from './bits';
 import { recordPrediction, getState } from '../learning/store';
+import { Button, Callout, Card, Chip, EmptyState, PanelHeader, Switch, Tabs, Tag } from '../design/ui';
 import type { PresetId, ModuleId, Etiology } from '../content/types';
 
 const CAT_ORDER: Category[] = ['motor', 'sensory', 'cranial', 'eye', 'visual', 'cerebellar', 'movement', 'cognitive', 'autonomic', 'other'];
@@ -83,53 +84,54 @@ export function Results({ scene, model, preset, picture, pns, lesion, api, free 
   const hl = (f: Finding | null) => scene.highlight(f ? f.els : []);
 
   if (!preset && !lesion) return (
-    <aside className="panel right"><div className="empty"><h3>Choose a syndrome or place a lesion</h3><p className="muted">Every finding is computed from the 3D anatomy — which fibers are interrupted, where, and on which side of their decussation. Turn on <b>Predict first</b> to test yourself before the answer appears (the generation effect makes it stick).</p></div></aside>
+    <aside className="panel right"><EmptyState icon="lesion" title="Choose a syndrome or place a lesion">Pick a named syndrome on the left, or click the model to drop your own lesion. The patient appears here: body map, eyes, visual fields, and why each finding happens. Turn on <b>Predict first</b> to test yourself before the answer appears.</EmptyState></aside>
   );
 
   return (
     <aside className="panel right">
       <div className="res-head">
-        <h2>{preset?.title ?? 'Custom lesion'}</h2>
-        {preset && <p className="muted small">{preset.where}</p>}
+        <PanelHeader eyebrow={preset?.group ?? 'Custom lesion'} title={preset?.title ?? 'Custom lesion'} subtitle={preset?.where} />
         <div className="row gap wrap">
-          <span className="chip static">{ETIOLOGY[etio].label}</span>
-          {lesion?.irritative && <span className="chip static warn">Irritative focus</span>}
-          {preset?.lesion && <label className="toggle small"><input type="checkbox" checked={predict} onChange={e => { setPredict(e.target.checked); setRevealed(false); setScore(null); setSel(new Set()); }} /> Predict first</label>}
+          <Tag tone="accent">{ETIOLOGY[etio].label}</Tag>
+          {lesion?.irritative && <Tag tone="warning" icon="bolt">Irritative focus</Tag>}
+          <span style={{ flex: 1 }} />
+          {preset?.lesion && <Switch checked={predict} onChange={v => { setPredict(v); setRevealed(false); setScore(null); setSel(new Set()); }} label="Predict first" hint="Guess the findings before they are revealed" />}
         </div>
       </div>
 
       {preset?.lesion && predict && !revealed && (
         <div className="card predict">
-          <b>Before revealing: which findings will this lesion produce?</b>
-          <p className="small muted">Select every finding you expect. Think of each structure the lesion crosses and which side of its decussation it is on.</p>
+          <div className="ds-overline">Predict first</div>
+          <b>Which findings will this lesion produce?</b>
+          <p className="ds-meta">Select every finding you expect. Think of each structure the lesion crosses and which side of its crossing it is on.</p>
           <div className="cands">
             {candidates.map(c => <label key={c.text} className={sel.has(c.text) ? 'on' : ''}><input type="checkbox" checked={sel.has(c.text)} onChange={() => { const n = new Set(sel); n.has(c.text) ? n.delete(c.text) : n.add(c.text); setSel(n); }} />{c.text}</label>)}
           </div>
           <Confidence value={conf} onChange={setConf} />
-          <button className="primary" onClick={reveal}>Reveal & compare</button>
+          <Button variant="primary" icon="eye" onClick={reveal}>Reveal and compare</Button>
         </div>
       )}
       {score && (
         <div className={`card score ${score.r >= 0.7 && score.p >= 0.6 ? 'good' : 'bad'}`}>
-          You predicted {Math.round(score.r * 100)}% of the real findings with {Math.round(score.p * 100)}% precision.
-          {conf >= 4 && (score.r < 0.7 || score.p < 0.6) ? ' High confidence + error: these are exactly the misconceptions worth correcting — read the “why” of each finding.' : ''}
+          <b>You found {Math.round(score.r * 100)}% of the real findings, with {Math.round(score.p * 100)}% precision.</b>
+          {conf >= 4 && (score.r < 0.7 || score.p < 0.6) ? <p className="ds-meta">High confidence but wrong: exactly the misconceptions worth fixing. Read the "why" of each finding.</p> : null}
           <div className="cands review">{candidates.map(c => <span key={c.text} className={c.real ? (sel.has(c.text) ? 'tp' : 'fn') : sel.has(c.text) ? 'fp' : 'tn'}>{c.text}</span>)}</div>
         </div>
       )}
 
       {showResults && (
         <>
-          <div className="tabs scroll">
-            {(['findings', 'mri', 'notes', 'etiology', 'compare'] as Tab[]).map(t => <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{{ findings: 'The patient', mri: 'On MRI', body: 'Body map', eyes: 'Eyes', fields: 'Visual fields', notes: 'Syndrome notes', etiology: 'Lesion type', compare: 'Compare' }[t]}</button>)}
-          </div>
+          <Tabs label="Result views" value={tab} onChange={setTab} items={[
+            { value: 'findings', label: 'Patient', icon: 'motor' }, { value: 'mri', label: 'MRI', icon: 'mri' }, { value: 'notes', label: 'Notes', icon: 'library' },
+            { value: 'etiology', label: 'Lesion type', icon: 'clock' }, { value: 'compare', label: 'Compare', icon: 'sliders' }]} />
 
           {tab === 'findings' && (
             <div className="findings">
-              {lesion?.irritative && picture && <div className="card warn"><b>Irritative (positive) phenomena</b><ul>{irritative(picture).map(t => <li key={t}>{t}</li>)}</ul><p className="small muted">If the same area were destroyed, the deficits below would result.</p></div>}
-              {preset?.pattern && <div className="card"><b>{preset.pattern.title}</b><ul>{preset.pattern.findings.map(f => <li key={f}>{f}</li>)}</ul><p className="small muted">Diffuse neuromuscular patterns are recognized by DISTRIBUTION (proximal/distal, ocular/bulbar), reflexes and sensation rather than by a single site.</p></div>}
+              {lesion?.irritative && picture && <Callout tone="warning" title="Irritative (positive) phenomena"><ul>{irritative(picture).map(t => <li key={t}>{t}</li>)}</ul><p className="ds-meta">If the same area were destroyed, the deficits below would result.</p></Callout>}
+              {preset?.pattern && <Card icon="motor" title={preset.pattern.title}><ul>{preset.pattern.findings.map(f => <li key={f}>{f}</li>)}</ul><p className="ds-meta">Diffuse neuromuscular patterns are recognised by distribution (proximal or distal, ocular or bulbar), reflexes and sensation, not by a single site.</p></Card>}
               {pns && <PnsResultView r={pns} />}
               {picture && <PatientCard pic={picture} onHover={f => hl(f)} />}
-              {picture && picture.findings.length > 0 && <details className="rule"><summary>All findings as a list (grouped)</summary>{CAT_ORDER.map(cat => {
+              {picture && picture.findings.length > 0 && <details className="rule"><summary>All findings as a grouped list</summary>{CAT_ORDER.map(cat => {
                 const fs = picture.findings.filter(f => f.category === cat);
                 if (!fs.length) return null;
                 return (
@@ -145,7 +147,7 @@ export function Results({ scene, model, preset, picture, pns, lesion, api, free 
                 );
               })}
               </details>}
-              {picture && !picture.findings.length && !pns && <p className="muted">No deficit: the lesion does not interrupt any modeled structure (try a larger radius, or a different site). Clinically silent lesions are common in non-eloquent regions.</p>}
+              {picture && !picture.findings.length && !pns && <EmptyState icon="info" title="No deficit">This lesion does not interrupt any modelled structure. Try a larger radius or a different site; silent lesions are common in non-eloquent regions.</EmptyState>}
             </div>
           )}
           {tab === 'mri' && <MriView key={preset?.id ?? 'custom'} scene={scene} lesion={lesion} compact initialAxis="z" focus={preset?.focus ?? (lesion?.parts.find(p => p.shape === 'sphere') as { center?: V3 } | undefined)?.center} />}
@@ -166,12 +168,12 @@ export function Results({ scene, model, preset, picture, pns, lesion, api, free 
               {note.mnemonic && <p className="mnemonic">{note.mnemonic}</p>}
               <Src refs={note.sources} />
             </div>
-          ) : <p className="muted">Custom lesions have no reference note — compare the computed picture with the nearest named syndrome in the Library.</p>)}
+          ) : <EmptyState icon="library" title="No reference note">Custom lesions have no syndrome note. Compare the computed picture with the nearest named syndrome in the Library.</EmptyState>)}
           {tab === 'etiology' && <EtiologyLens etio={etio} />}
           {tab === 'compare' && <Compare model={model} a={preset} aPic={picture} cmp={cmp} setCmp={setCmp} api={api} />}
         </>
       )}
-      {showResults && preset && <p className="small muted foot">Module: {curriculum.find(m => m.id === moduleOfPreset(preset))?.title}. Model is schematic: individual anatomy and lesions vary; always correlate with imaging.</p>}
+      {showResults && preset && <p className="foot">Course module: {curriculum.find(m => m.id === moduleOfPreset(preset))?.title}. The model is schematic; anatomy and lesions vary, so always correlate with imaging.</p>}
     </aside>
   );
 }
@@ -197,7 +199,7 @@ function EtiologyLens({ etio }: { etio: Etiology }) {
   const path = (c: number[]) => c.map((v, i) => `${i ? 'L' : 'M'}${(i / (c.length - 1)) * (W - 20) + 10},${H - 12 - v * (H - 24)}`).join(' ');
   return (
     <div className="etio">
-      <div className="chips">{(Object.keys(ETIOLOGY) as Etiology[]).map(k => <button key={k} className={`chip ${k === e ? 'on' : ''}`} onClick={() => setE(k)}>{ETIOLOGY[k].label}</button>)}</div>
+      <div className="ds-chips">{(Object.keys(ETIOLOGY) as Etiology[]).map(k => <Chip key={k} selected={k === e} onClick={() => setE(k)}>{ETIOLOGY[k].label}</Chip>)}</div>
       <svg viewBox={`0 0 ${W} ${H}`} className="curve" role="img" aria-label="Temporal profile">
         {(Object.keys(ETIOLOGY) as Etiology[]).filter(k => k !== e).map(k => <path key={k} d={path(ETIOLOGY[k].curve)} className="ghost" />)}
         <path d={path(info.curve)} className="main" />
@@ -219,11 +221,11 @@ function Compare({ model, a, aPic, cmp, setCmp, api }: { model: Model; a: Preset
   return (
     <div className="compare">
       <p className="small">Look-alikes are learned best side by side: what single finding separates them?</p>
-      <select value={cmp} onChange={e => setCmp(e.target.value as PresetId)}><option value="">Compare with…</option>{suggestions.concat(PRESETS.filter(p => p.lesion && !suggestions.includes(p) && p.id !== a?.id)).map(p => <option key={p.id} value={p.id}>{p.title}</option>)}</select>
+      <select className="ds-select" value={cmp} onChange={e => setCmp(e.target.value as PresetId)}><option value="">Compare with…</option>{suggestions.concat(PRESETS.filter(p => p.lesion && !suggestions.includes(p) && p.id !== a?.id)).map(p => <option key={p.id} value={p.id}>{p.title}</option>)}</select>
       {b && bPic && (
         <div className="cmpgrid">
           <div><h4>Only in {a?.title ?? 'this lesion'}</h4><ul>{[...A].filter(t => !B.has(t)).map(t => <li key={t}>{t}</li>)}</ul></div>
-          <div><h4>Only in {b.title} <button className="chip" onClick={() => api.openPreset(b.id)}>open</button></h4><ul>{[...B].filter(t => !A.has(t)).map(t => <li key={t}>{t}</li>)}</ul></div>
+          <div><h4>Only in {b.title}</h4><Button size="sm" variant="link" iconRight="arrow-right" onClick={() => api.openPreset(b.id)}>Open</Button><ul>{[...B].filter(t => !A.has(t)).map(t => <li key={t}>{t}</li>)}</ul></div>
           {same.length > 0 && <div className="full"><h4>Shared</h4><ul>{same.map(t => <li key={t}>{t}</li>)}</ul></div>}
         </div>
       )}

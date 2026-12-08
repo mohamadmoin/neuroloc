@@ -108,13 +108,11 @@ export function synthesize(res: EvalResult, visualGrid: Record<Side, { az: numbe
     }
     if (tongue) F.push({ id: `umn-tongue-${B}`, category: 'cranial', side: B, els: elsOf(mine.filter(u => u.svc.part === 'tongue')), minor: true,
       text: `Mild ${sideWord(B)} tongue weakness — protruded tongue may deviate to the ${sideWord(B)} (toward the hemiparesis)`, why: 'Genioglossus receives predominantly crossed corticobulbar input; the effect is usually mild and transient.' });
-    for (const t of bilateralTargets) {
-      const L = lostMajor[t];
-      if (L && L.size === 2) body.umn[B].add(t);
-    }
+    void bilateralTargets; // bilateral-supply targets are drawn only for pseudobulbar palsy (below)
   }
   // pseudobulbar palsy: bilateral loss of bilateral targets
   const pb = (['palate-pharynx-larynx', 'jaw'] as MotorTarget[]).filter(t => (['L', 'R'] as Side[]).every(B => { const s = new Set(umn.filter(u => u.svc.body === B && u.svc.part === t).map(u => u.svc.from)); return s.size === 2; }));
+  if (pb.length) (['L', 'R'] as Side[]).forEach(B => pb.forEach(t => body.umn[B].add(t)));
   if (pb.length) F.push({ id: 'pseudobulbar', category: 'cranial', side: 'B', els: elsOf(umn.filter(u => pb.includes(u.svc.part))),
     text: 'Pseudobulbar palsy — spastic dysarthria, dysphagia, brisk jaw jerk, emotional lability', why: 'Bulbar motor nuclei receive BILATERAL corticobulbar input, so only bilateral supranuclear lesions produce bulbar weakness.' });
   else {

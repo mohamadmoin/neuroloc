@@ -9,6 +9,7 @@ import { presetById } from '../model/presets';
 import type { CurriculumModule } from '../content/types';
 import { calibration, moduleStats, isMastered, getState, dueCards, setDominant, exportState, importState, resetAll } from '../learning/store';
 import { Src } from './bits';
+import { Button } from '../design/ui';
 
 export function RoadmapView({ api }: { api: AppApi }) {
   const [tab, setTab] = useState<'path' | 'plan' | 'progress' | 'science'>('path');
@@ -21,9 +22,9 @@ export function RoadmapView({ api }: { api: AppApi }) {
           <h1>Localize any lesion — from the muscle to the cortex</h1>
           <p>{roadmapIntro}</p>
           <div className="row gap wrap">
-            <button className="primary" onClick={() => api.go('lab')}>Open the Lesion Lab</button>
-            <button onClick={() => api.go('review')}>Today’s review ({dueCards(flashcards.map(f => f.id)).due.length} due)</button>
-            <button onClick={() => api.go('cases')}>Try a case</button>
+            <Button variant="primary" icon="lesion" onClick={() => api.go('lab')}>Open the Lesion Lab</Button>
+            <Button icon="flashcard" onClick={() => api.go('review')}>Today’s review ({dueCards(flashcards.map(f => f.id)).due.length} due)</Button>
+            <Button icon="case" onClick={() => api.go('cases')}>Try a case</Button>
           </div>
         </div>
         <Axis />
@@ -140,7 +141,7 @@ function Progress() {
 function ModuleView({ m, api, onBack }: { m: CurriculumModule; api: AppApi; onBack: () => void }) {
   return (
     <div className="page module">
-      <button className="back" onClick={onBack}>← Roadmap</button>
+      <Button variant="ghost" size="sm" icon="chevron-left" className="back" onClick={onBack}>Roadmap</Button>
       <h1>{m.title}</h1>
       <p className="lead">{m.summary}</p>
       <div className="mod-grid">

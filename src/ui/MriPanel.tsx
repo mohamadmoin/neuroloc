@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import type { NeuroScene } from '../three/Scene';
 import { MriView } from './MriView';
+import { PanelHeader } from '../design/ui';
 
 export function MriPanel({ scene }: { scene: NeuroScene }) {
   useEffect(() => {
@@ -10,8 +11,7 @@ export function MriPanel({ scene }: { scene: NeuroScene }) {
   }, []);
   return (
     <aside className="panel left wide">
-      <h2>MRI slices</h2>
-      <p className="small muted">A real MNI152 T1 template, aligned with the 3D model. Scroll through it like a scan: names, arterial territories and tracts can be overlaid, and the same slice cuts the 3D brain beside it.</p>
+      <PanelHeader eyebrow="MRI" title="Scroll through the brain" subtitle="A real T1 template (MNI152) aligned with the 3D model. Overlay names, arterial territories and tracts; the same slice cuts the 3D brain beside it." />
       <MriView scene={scene} />
     </aside>
   );

@@ -5,6 +5,7 @@ import { ARTERIES, Artery } from '../three/arteries';
 import { presetById } from '../model/presets';
 import { synthesize } from '../model/findings';
 import { PatientCard } from './PatientCard';
+import { Button, Callout, Card, ListItem, PanelHeader, Section, Swatch, Switch } from '../design/ui';
 
 const GROUPS: Artery['group'][] = ['Anterior circulation', 'Posterior circulation', 'Spinal cord'];
 
@@ -37,30 +38,28 @@ export function VesselsPanel({ scene, api }: { scene: NeuroScene; api: AppApi })
 
   return (
     <aside className="panel left">
-      <h2>Blood supply</h2>
-      <p className="small">The brain surface is colored by arterial territory. Tap an artery (in the list or on the 3D model) to see what it feeds — and the stroke pattern if it is blocked. Ischemic strokes respect these territories; that is why the pattern of deficits points to the vessel.</p>
-      <div className="legend small"><span><i style={{ background: '#3fa7ff' }} />ACA</span><span><i style={{ background: '#ffb03a' }} />MCA superior</span><span><i style={{ background: '#f06d4f' }} />MCA inferior</span><span><i style={{ background: '#9b6bff' }} />PCA</span></div>
+      <PanelHeader eyebrow="Vessels" title="Blood supply"
+        subtitle="The surface is coloured by arterial territory. Tap an artery here or on the model to see what it feeds and the stroke it causes. Ischaemic deficits respect territories, so the pattern points to the vessel." />
+      <div className="legend" aria-label="Territory colours">
+        {([['#3fa7ff', 'ACA'], ['#ffb03a', 'MCA superior'], ['#f06d4f', 'MCA inferior'], ['#9b6bff', 'PCA']] as const).map(([c, n]) => <span key={n}><Swatch color={c} />{n}</span>)}
+      </div>
       {art && (
-        <div className="card vcard">
-          <div className="row between"><b>{art.name}</b><button className="x" onClick={() => setSel(null)}>×</button></div>
-          <p className="small"><b>Supplies:</b> {art.supplies}</p>
-          <p className="small clue">{art.clue}</p>
-          {preset && <label className="toggle small"><input type="checkbox" checked={occlude} onChange={e => setOcclude(e.target.checked)} /> Show what happens if it is blocked</label>}
-          {pic && <PatientCard pic={pic.pic} onHover={f => scene.highlight(f ? f.els : [])} />}
-          {preset && <button className="link" onClick={() => api.openPreset(preset.id)}>Full analysis in the Lesion Lab →</button>}
-        </div>
+        <Card tone="lesion" icon="vessel" eyebrow="Selected artery" title={art.name} onClose={() => setSel(null)}>
+          <p className="small" style={{ marginTop: 0 }}><span className="ds-overline">Supplies</span>{art.supplies}</p>
+          <Callout tone="clinical" title="If it is blocked">{art.clue}</Callout>
+          {preset && <Switch checked={occlude} onChange={setOcclude} label="Show the infarct and the patient" />}
+          {pic && <div style={{ marginTop: 'var(--s-3)' }}><PatientCard pic={pic.pic} onHover={f => scene.highlight(f ? f.els : [])} /></div>}
+          {preset && <Button variant="link" iconRight="arrow-right" onClick={() => api.openPreset(preset.id)}>Full analysis in the Lesion Lab</Button>}
+        </Card>
       )}
       {GROUPS.map(g => (
-        <div key={g}>
-          <h3>{g}</h3>
-          <div className="list">
+        <Section key={g} title={g}>
+          <div className="ds-list">
             {ARTERIES.filter(a => a.group === g && a.side !== 'R').map(a => (
-              <button key={a.id} className={`item small ${sel === a.id ? 'on' : ''}`} onClick={() => setSel(a.id)}>
-                <i className="dot" style={{ background: a.color ?? '#e23b3b' }} /><span><b>{a.name.replace(/^Left /, '')}</b><span className="muted">{a.supplies}</span></span>
-              </button>
+              <ListItem key={a.id} title={a.name.replace(/^Left /, '')} meta={a.supplies} color={a.color ?? '#e23b3b'} selected={sel === a.id} onClick={() => setSel(a.id)} />
             ))}
           </div>
-        </div>
+        </Section>
       ))}
     </aside>
   );

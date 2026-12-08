@@ -14,6 +14,7 @@ import { Results } from './Results';
 import { PnsPanel } from './PnsPanel';
 import { ETIOLOGY } from '../content/etiology';
 import { getState } from '../learning/store';
+import { Button, Callout, Field, GroupHeader, ListItem, PanelHeader, SearchInput, Segmented, Slider } from '../design/ui';
 
 export interface LabState { presetId: PresetId | null; free: { center: V3; radius: number } | null; etiology: Etiology | null; nonce: number }
 
@@ -76,16 +77,12 @@ export function LabPanel({ scene, model, api, state, setState }: { scene: NeuroS
   return (
     <>
       <aside className="panel left">
-        <h2>Lesion Lab</h2>
-        <div className="seg">
-          <button className={tab === 'presets' ? 'on' : ''} onClick={() => setTab('presets')}>Syndromes</button>
-          <button className={tab === 'free' ? 'on' : ''} onClick={() => setTab('free')}>Place a lesion</button>
-          <button className={tab === 'pns' ? 'on' : ''} onClick={() => setTab('pns')}>Peripheral</button>
-        </div>
+        <PanelHeader eyebrow="Lesion Lab" title="Put a lesion anywhere" subtitle="Every finding is computed from the 3D anatomy: which fibers are cut, where, and on which side of their crossing." />
+        <Segmented label="Lesion source" value={tab} onChange={setTab} options={[{ value: 'presets', label: 'Syndromes' }, { value: 'free', label: 'Place' }, { value: 'pns', label: 'Peripheral' }]} />
 
         {tab === 'presets' && (
           <>
-            <input className="search" placeholder="Search syndromes, sites, vessels…" value={q} onChange={e => setQ(e.target.value)} />
+            <SearchInput value={q} onChange={setQ} placeholder="Search syndromes, sites, vessels…" />
             <div className="groups">
               {GROUPS.map(g => {
                 const items = filtered.filter(p => p.group === g);
@@ -93,8 +90,8 @@ export function LabPanel({ scene, model, api, state, setState }: { scene: NeuroS
                 const isOpen = q !== '' || open === g || (open === null && preset?.group === g);
                 return (
                   <div key={g} className="group">
-                    <button className="gh" onClick={() => setOpen(isOpen && open === g ? '' : g)}>{g} <span className="muted">{items.length}</span></button>
-                    {isOpen && items.map(p => <button key={p.id} className={`item small ${state.presetId === p.id ? 'on' : ''}`} onClick={() => setPreset(p.id)}>{p.title}</button>)}
+                    <GroupHeader title={g} count={items.length} open={isOpen} onClick={() => setOpen(isOpen && open === g ? '' : g)} />
+                    {isOpen && <div className="ds-list group__items">{items.map(p => <ListItem key={p.id} compact trailing="none" title={p.title} selected={state.presetId === p.id} onClick={() => setPreset(p.id)} />)}</div>}
                   </div>
                 );
               })}
@@ -104,21 +101,23 @@ export function LabPanel({ scene, model, api, state, setState }: { scene: NeuroS
 
         {tab === 'free' && (
           <>
-            <p className="small">Click anywhere on the brain, a nucleus or a tract to drop a spherical lesion; tune its size, nudge it, or click inside the cross-section below. The deficits recompute instantly from the anatomy.</p>
-            <label className="slider">Radius {radius.toFixed(1)} mm <input type="range" min={0.8} max={25} step={0.2} value={radius} onChange={e => { const r = +e.target.value; setRadius(r); if (state.free) setState({ ...state, free: { ...state.free, radius: r }, nonce: Date.now() }); }} /></label>
+            <Callout icon="target" title="Click the model to drop a lesion">Brain, nucleus or tract, or click inside the cross-section below. Deficits recompute instantly.</Callout>
+            <Slider label="Radius" value={radius} min={0.8} max={25} step={0.2} format={v => `${v.toFixed(1)} mm`} onChange={r => { setRadius(r); if (state.free) setState({ ...state, free: { ...state.free, radius: r }, nonce: Date.now() }); }} />
             {state.free && (
-              <div className="nudge">
-                <span className="small muted">Nudge 1 mm:</span>
-                <button onClick={() => nudge([-1, 0, 0])}>← L</button><button onClick={() => nudge([1, 0, 0])}>R →</button>
-                <button onClick={() => nudge([0, 1, 0])}>Ant</button><button onClick={() => nudge([0, -1, 0])}>Post</button>
-                <button onClick={() => nudge([0, 0, 1])}>Up</button><button onClick={() => nudge([0, 0, -1])}>Down</button>
+              <div className="ds-field">
+                <span className="ds-field__label">Nudge by 1 mm</span>
+                <div className="nudge">
+                  <Button size="sm" icon="arrow-left" onClick={() => nudge([-1, 0, 0])}>Left</Button><Button size="sm" iconRight="arrow-right" onClick={() => nudge([1, 0, 0])}>Right</Button>
+                  <Button size="sm" onClick={() => nudge([0, 1, 0])}>Anterior</Button><Button size="sm" onClick={() => nudge([0, -1, 0])}>Posterior</Button>
+                  <Button size="sm" icon="chevron-up" onClick={() => nudge([0, 0, 1])}>Up</Button><Button size="sm" icon="chevron-down" onClick={() => nudge([0, 0, -1])}>Down</Button>
+                </div>
               </div>
             )}
-            <label className="small">Lesion type&nbsp;
-              <select value={state.etiology ?? 'ischemic'} onChange={e => setState({ ...state, etiology: e.target.value as Etiology, nonce: Date.now() })}>
+            <Field label="Lesion type">
+              <select className="ds-select" value={state.etiology ?? 'ischemic'} onChange={e => setState({ ...state, etiology: e.target.value as Etiology, nonce: Date.now() })}>
                 {Object.entries(ETIOLOGY).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
               </select>
-            </label>
+            </Field>
             <SectionView scene={scene} lesion={lesion} onPlace={p => setState({ presetId: null, free: { center: p, radius }, etiology: state.etiology ?? 'ischemic', nonce: Date.now() })} />
           </>
         )}

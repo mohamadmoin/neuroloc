@@ -4,6 +4,7 @@ import { syndromeNotes } from '../content/syndromes';
 import { PRESETS } from '../model/presets';
 import type { SyndromeNote } from '../content/types';
 import { Src } from './bits';
+import { Button } from '../design/ui';
 
 export function LibraryView({ api }: { api: AppApi }) {
   const [q, setQ] = useState('');
@@ -33,7 +34,7 @@ export function LibraryView({ api }: { api: AppApi }) {
               <h2>{sel.name}</h2>
               {sel.aka && <p className="muted">Also known as: {sel.aka.join(', ')}</p>}
               <p><b>Level:</b> {sel.level}{sel.vessel ? <> · <b>Vessel:</b> {sel.vessel}</> : null}</p>
-              <button className="primary" onClick={() => api.openPreset(sel.preset)}>Open in Lesion Lab (3D)</button>
+              <Button variant="primary" icon="cube" onClick={() => api.openPreset(sel.preset)}>Open in the Lesion Lab</Button>
               <h3>Structure → deficit</h3>
               <table className="stack"><thead><tr><th>Structure</th><th>Deficit</th></tr></thead><tbody>{sel.structures.map(s => <tr key={s.structure}><td>{s.structure}</td><td>{s.deficit}</td></tr>)}</tbody></table>
               <h3>Findings</h3><ul>{sel.findings.map(f => <li key={f}>{f}</li>)}</ul>

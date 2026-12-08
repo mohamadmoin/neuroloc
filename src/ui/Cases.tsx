@@ -5,6 +5,7 @@ import { curriculum } from '../content/curriculum';
 import type { ClinicalCase, ModuleId } from '../content/types';
 import { Confidence, Src, shuffle } from './bits';
 import { recordCase, getState } from '../learning/store';
+import { Button } from '../design/ui';
 
 export function CasesView({ api }: { api: AppApi }) {
   const [mod, setMod] = useState<ModuleId | 'all'>('all');
@@ -31,7 +32,7 @@ export function CasesView({ api }: { api: AppApi }) {
         <h1>Clinical cases</h1>
         <p>Localize like on the wards: system → level → side → exact site → vessel or cause. Rate your confidence before each answer — calibration is tracked. Level 1 cases are worked examples; level 3 cases give no scaffolding.</p>
         <div className="row gap wrap">
-          <button className="primary" onClick={startMixed}>Start a mixed set (interleaved, 8 cases)</button>
+          <Button variant="primary" icon="play" onClick={startMixed}>Start a mixed set of 8</Button>
           <select value={mod} onChange={e => setMod(e.target.value as ModuleId | 'all')}><option value="all">All modules</option>{curriculum.map(m => <option key={m.id} value={m.id}>{m.title}</option>)}</select>
           <div className="seg small">{([0, 1, 2, 3] as const).map(d => <button key={d} className={diff === d ? 'on' : ''} onClick={() => setDiff(d)}>{d === 0 ? 'Any level' : d === 1 ? 'Worked' : d === 2 ? 'Guided' : 'Independent'}</button>)}</div>
         </div>
@@ -75,7 +76,7 @@ function CaseRunner({ c, api, onExit, next, mixed, remaining }: { c: ClinicalCas
   return (
     <div className="page case">
       <div className="row between wrap">
-        <button className="back" onClick={onExit}>← Cases</button>
+        <Button variant="ghost" size="sm" icon="chevron-left" className="back" onClick={onExit}>All cases</Button>
         {mixed && <span className="muted small">Mixed set · {remaining} remaining after this one · module hidden on purpose</span>}
       </div>
       <h1>{c.title}</h1>
@@ -117,14 +118,14 @@ function CaseRunner({ c, api, onExit, next, mixed, remaining }: { c: ClinicalCas
               <h3>Answer: {c.answer.site}</h3>
               <p className="small muted">Level: {c.answer.level} · side: {c.answer.side}{c.answer.vessel ? ` · vessel: ${c.answer.vessel}` : ''}{c.answer.etiology ? ` · ${c.answer.etiology}` : ''}</p>
               <p>Score: {log.filter(l => l.correct).length}/{c.steps.length}</p>
-              {c.answer.preset && <button className="primary" onClick={() => api.openPreset(c.answer.preset!)}>Show this lesion in 3D</button>}
+              {c.answer.preset && <Button variant="secondary" icon="cube" onClick={() => api.openPreset(c.answer.preset!)}>Show this lesion in 3D</Button>}
               <h4>Finding → structure</h4>
               <table className="stack"><thead><tr><th>Finding</th><th>Structure</th><th>Why</th></tr></thead><tbody>{c.findingMap.map(f => <tr key={f.finding}><td>{f.finding}</td><td>{f.structure}</td><td>{f.why}</td></tr>)}</tbody></table>
               <h4>Explanation</h4><p>{c.explanation}</p>
               {c.differential && <><h4>Differential</h4><ul>{c.differential.map(d => <li key={d}>{d}</li>)}</ul></>}
               {c.pearls && <><h4>Pearls</h4><ul>{c.pearls.map(d => <li key={d}>{d}</li>)}</ul></>}
               <Src refs={c.source} />
-              <div className="row gap">{next ? <button className="primary" onClick={next}>Next case</button> : <button onClick={onExit}>Back to cases</button>}</div>
+              <div className="row gap">{next ? <Button variant="primary" iconRight="arrow-right" onClick={next}>Next case</Button> : <Button icon="chevron-left" onClick={onExit}>Back to cases</Button>}</div>
             </div>
           )}
         </section>

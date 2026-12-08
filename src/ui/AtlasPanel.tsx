@@ -6,6 +6,7 @@ import { SYSTEM_COLOR, SYSTEM_LABEL } from '../three/palette';
 import { syndromeNotes } from '../content/syndromes';
 import type { SystemId } from '../model/anatomy';
 import { SectionView } from './SectionView';
+import { IconButton, PanelHeader } from '../design/ui';
 
 const LAYERS: [LayerName, string][] = [
   ['cortex', 'Cerebral cortex'], ['subcortical', 'Basal ganglia, thalamus, hippocampus'], ['thalamicNuclei', 'Thalamic nuclei (AAL3)'], ['ventricles', 'Lateral ventricles'],
@@ -35,12 +36,12 @@ export function AtlasPanel({ scene, api }: { scene: NeuroScene; api: AppApi }) {
 
   return (
     <aside className="panel left">
-      <h2>3D Atlas</h2>
+      <PanelHeader eyebrow="Explore" title="3D atlas" />
       <p className="muted small">Real cortical surface (fsaverage) with gyral parcellation; atlas-derived deep nuclei; brainstem and cord reconstructed level-by-level from standard cross-sections. Hover anything; click to pin.</p>
 
       {picked && (
         <div className="card pin">
-          <div className="row between"><b>{picked.name}</b><button className="x" onClick={() => setPicked(null)}>×</button></div>
+          <div className="row between"><b>{picked.name}</b><IconButton icon="close" label="Close" size="sm" onClick={() => setPicked(null)} /></div>
           {picked.detail && <p className="small">{picked.detail}</p>}
           {related.length > 0 && <div className="small"><span className="muted">Syndromes involving it: </span>{related.map(n => <button key={n.preset} className="chip" onClick={() => api.openPreset(n.preset)}>{n.name.replace(/\s*\(.*\)/, '')}</button>)}</div>}
         </div>

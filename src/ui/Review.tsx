@@ -5,6 +5,7 @@ import { curriculum } from '../content/curriculum';
 import type { Flashcard, ModuleId } from '../content/types';
 import { schedule, dueCards, intervalLabel, Rating, getState, isMastered } from '../learning/store';
 import { Confidence, Src } from './bits';
+import { Button } from '../design/ui';
 
 export function ReviewView({ api }: { api: AppApi }) {
   const [mod, setMod] = useState<ModuleId | 'all'>('all');
@@ -41,7 +42,7 @@ export function ReviewView({ api }: { api: AppApi }) {
     };
     return (
       <div className="page review">
-        <div className="row between"><button className="back" onClick={() => setSession(null)}>← End session</button><span className="muted small">{i + 1} / {session.length} · {curriculum.find(m => m.id === c.module)?.title}</span></div>
+        <div className="row between"><Button variant="ghost" size="sm" icon="close" className="back" onClick={() => setSession(null)}>End session</Button><span className="muted small">{i + 1} / {session.length} · {curriculum.find(m => m.id === c.module)?.title}</span></div>
         <div className="flash">
           <p className="front">{c.front}</p>
           {!shown && (
@@ -57,8 +58,8 @@ export function ReviewView({ api }: { api: AppApi }) {
               <p className="back-txt">{c.back}</p>
               {c.why && <p className="why">{c.why}</p>}
               <div className="row gap wrap">
-                {c.preset && <button onClick={() => api.openPreset(c.preset!)}>See it in 3D</button>}
-                {c.pathway && <button onClick={() => api.openPathway(c.pathway!)}>Follow the pathway</button>}
+                {c.preset && <Button size="sm" icon="cube" onClick={() => api.openPreset(c.preset!)}>See it in 3D</Button>}
+                {c.pathway && <Button size="sm" icon="pathway" onClick={() => api.openPathway(c.pathway!)}>Follow the pathway</Button>}
               </div>
               <Src refs={[c.source]} />
               <div className="rate">

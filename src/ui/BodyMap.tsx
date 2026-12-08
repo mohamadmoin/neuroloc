@@ -66,21 +66,29 @@ function Figure({ map, kind, title }: { map: BM; kind: 'motor' | 'sensory'; titl
         {RIGHT.map(mirror).map(p => draw(p, 'L'))}
         {kind === 'motor' && atax('R') && <path d="M58,95 L44,270 M80,300 L80,390" className="atax" />}
         {kind === 'motor' && atax('L') && <path d="M142,95 L156,270 M120,300 L120,390" className="atax" />}
-        <text x={36} y={398} className="bm-lab">R</text><text x={158} y={398} className="bm-lab">L</text>
+        <text x={40} y={22} className="bm-side">R</text><text x={152} y={22} className="bm-side">L</text>
       </svg>
     </figure>
   );
 }
 
+const sidesOf = (a: Set<unknown>[], b: Set<unknown>[]) => {
+  const r = a.some(x => x.size > 0), l = b.some(x => x.size > 0);
+  return r && l ? 'both sides' : r ? 'RIGHT side' : l ? 'LEFT side' : null;
+};
+
 export function BodyMap({ map }: { map: BM }) {
+  const motor = sidesOf([map.umn.R, map.lmn.R, map.ataxia.R], [map.umn.L, map.lmn.L, map.ataxia.L]);
+  const sens = sidesOf([map.pt.R, map.dc.R], [map.pt.L, map.dc.L]);
   return (
     <div className="bodymaps">
+      {(motor || sens) && <p className="bm-summary">{motor && <span><b>Weak / ataxic:</b> patient's {motor}</span>}{sens && <span><b>Sensory loss:</b> patient's {sens}</span>}</p>}
       <Figure map={map} kind="motor" title="Motor" />
       <Figure map={map} kind="sensory" title="Sensory" />
       <div className="legend small">
         <span><i style={{ background: '#ff5a4f' }} />UMN weakness</span><span><i style={{ background: '#ffa040' }} />LMN (segmental)</span><span><i className="dash" />ataxia</span>
         <span><i style={{ background: '#33d0ff' }} />pain/temp</span><span><i style={{ background: '#b48cff' }} />vibration/position</span><span><i style={{ background: '#5b6cff' }} />all modalities</span>
-        <p className="muted">Patient faces you (their right on your left). Schematic dermatomes after Keegan & Garrett / ISNCSCI; real dermatomes overlap.</p>
+        <p className="muted">The figure faces you, like a patient in front of you: their right side is on your left (marked R). Schematic dermatomes after Keegan & Garrett / ISNCSCI; real dermatomes overlap.</p>
       </div>
     </div>
   );

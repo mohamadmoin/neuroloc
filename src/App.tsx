@@ -14,18 +14,25 @@ import { RoadmapView } from './ui/Roadmap';
 import { flashcards } from './content/flashcards';
 import { dueCards, subscribe, getState } from './learning/store';
 import type { PresetId } from './content/types';
+import { Icon, IconName } from './design/Icon';
+import { Badge, Button, IconButton, Progress } from './design/ui';
+import { APP_VERSION } from './design/version';
+import { applyTheme, getTheme, ThemePref } from './design/theme';
+import { StyleGuide } from './ui/StyleGuide';
 
-export type Mode = 'atlas' | 'pathways' | 'vessels' | 'mri' | 'lab' | 'cases' | 'review' | 'library' | 'roadmap';
+export type Mode = 'atlas' | 'pathways' | 'vessels' | 'mri' | 'lab' | 'cases' | 'review' | 'library' | 'roadmap' | 'design';
 type Nav = 'pathways' | 'vessels' | 'mri' | 'lab' | 'practice' | 'course';
-const NAV: { id: Nav; label: string; hint: string; modes: Mode[] }[] = [
-  { id: 'pathways', label: 'Pathways', hint: 'Watch a tract and cut it', modes: ['pathways', 'atlas'] },
-  { id: 'vessels', label: 'Vessels', hint: 'Arteries, territories and stroke patterns', modes: ['vessels'] },
-  { id: 'mri', label: 'MRI', hint: 'Scroll through slices with names', modes: ['mri'] },
-  { id: 'lab', label: 'Lesion Lab', hint: 'Any lesion → its deficits', modes: ['lab'] },
-  { id: 'practice', label: 'Practice', hint: 'Cases & flashcards', modes: ['cases', 'review'] },
-  { id: 'course', label: 'Course', hint: 'Roadmap, study plan, syndrome library', modes: ['roadmap', 'library'] },
+const NAV: { id: Nav; label: string; hint: string; icon: IconName; modes: Mode[] }[] = [
+  { id: 'pathways', label: 'Pathways', hint: 'Watch a tract and cut it', icon: 'pathway', modes: ['pathways', 'atlas'] },
+  { id: 'vessels', label: 'Vessels', hint: 'Arteries, territories and stroke patterns', icon: 'vessel', modes: ['vessels'] },
+  { id: 'mri', label: 'MRI', hint: 'Scroll through slices with names', icon: 'mri', modes: ['mri'] },
+  { id: 'lab', label: 'Lesion Lab', hint: 'Any lesion and its deficits', icon: 'lesion', modes: ['lab'] },
+  { id: 'practice', label: 'Practice', hint: 'Cases and flashcards', icon: 'practice', modes: ['cases', 'review'] },
+  { id: 'course', label: 'Course', hint: 'Roadmap, study plan, syndrome library', icon: 'course', modes: ['roadmap', 'library', 'design'] },
 ];
-const ALL: Mode[] = ['atlas', 'pathways', 'vessels', 'mri', 'lab', 'cases', 'review', 'library', 'roadmap'];
+const ALL: Mode[] = ['atlas', 'pathways', 'vessels', 'mri', 'lab', 'cases', 'review', 'library', 'roadmap', 'design'];
+const THEME_NEXT: Record<ThemePref, ThemePref> = { system: 'dark', dark: 'light', light: 'system' };
+const THEME_ICON: Record<ThemePref, IconName> = { system: 'auto', dark: 'moon', light: 'sun' };
 const is3D = (m: Mode) => m === 'atlas' || m === 'pathways' || m === 'lab' || m === 'vessels' || m === 'mri';
 const navOf = (m: Mode) => NAV.find(n => n.modes.includes(m))!;
 
@@ -46,6 +53,7 @@ export function App() {
   const [lab, setLab] = useState<LabState>({ presetId: null, free: null, etiology: null, nonce: 0 });
   const [pathway, setPathway] = useState<string | null>(null);
   const [welcome, setWelcome] = useState(() => { try { return !localStorage.getItem('neuroloc.welcomed'); } catch { return true; } });
+  const [theme, setTheme] = useState<ThemePref>(getTheme());
   useSyncExternalStore(subscribe, getState);
   const due = useMemo(() => dueCards(flashcards.map(f => f.id)).due.length, [mode, getState().attempts.length]);
 
@@ -78,14 +86,21 @@ export function App() {
   return (
     <div className="app">
       <header className="top">
-        <div className="brand" onClick={() => go('roadmap')}>
-          <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden><path d="M16 3c-6 0-11 4-11 10 0 3 1 5 3 7v6c0 2 2 3 4 3h8c2 0 4-1 4-3v-6c2-2 3-4 3-7 0-6-5-10-11-10z" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M16 6v20M10 11c2 1 4 1 6 0M22 11c-2 1-4 1-6 0M9 17c3 1 5 1 7-1M23 17c-3 1-5 1-7-1" stroke="currentColor" strokeWidth="1.4" fill="none" /><circle cx="21" cy="21" r="3" fill="#ff3646" /></svg>
-          <span>NeuroLoc</span>
-        </div>
-        <nav className="modes scroll">
-          {NAV.map(n => <a key={n.id} href={`#${n.modes[0]}`} className={navOf(mode).id === n.id ? 'on' : ''} title={n.hint} onClick={e => { e.preventDefault(); go(n.modes[0]); }}>{n.label}{n.id === 'practice' && due > 0 ? <b className="badge">{due}</b> : null}</a>)}
+        <a className="brand" href="#pathways" onClick={e => { e.preventDefault(); go('pathways'); }} aria-label="NeuroLoc home">
+          <Logo /><span>NeuroLoc</span>
+        </a>
+        <nav className="modes" aria-label="Sections">
+          {NAV.map(n => (
+            <a key={n.id} href={`#${n.modes[0]}`} className={navOf(mode).id === n.id ? 'on' : ''} title={n.hint} aria-current={navOf(mode).id === n.id ? 'page' : undefined}
+              onClick={e => { e.preventDefault(); go(n.modes[0]); }}>
+              <Icon name={n.icon} size={18} /><span className="modes__label">{n.label}</span>{n.id === 'practice' && due > 0 ? <Badge>{due}</Badge> : null}
+            </a>
+          ))}
         </nav>
-        <button className="help" onClick={() => setWelcome(true)} aria-label="How to use">?</button>
+        <div className="top__actions">
+          <IconButton icon={THEME_ICON[theme]} label={`Theme: ${theme === 'system' ? 'follow device' : theme} (click to change)`} onClick={() => { const t = THEME_NEXT[theme]; applyTheme(t); setTheme(t); }} />
+          <IconButton icon="help" label="How to use NeuroLoc" onClick={() => setWelcome(true)} />
+        </div>
       </header>
       <main className={`main ${is3D(mode) ? 'with3d' : 'no3d'}`}>
         {!model && !error && <Loading p={progress} />}
@@ -100,12 +115,13 @@ export function App() {
               {mode === 'lab' && scene && <LabPanel scene={scene} model={model} api={api} state={lab} setState={setLab} />}
               <Viewport model={model} onScene={setScene} mode={mode} />
             </section>
-            {(mode === 'cases' || mode === 'review') && <SubNav items={[['cases', 'Cases'], ['review', `Flashcards${due ? ` (${due} due)` : ''}`]]} mode={mode} go={go} />}
-            {(mode === 'roadmap' || mode === 'library') && <SubNav items={[['roadmap', 'Roadmap & study plan'], ['library', 'Syndrome library']]} mode={mode} go={go} />}
+            {(mode === 'cases' || mode === 'review') && <SubNav items={[['cases', 'Cases', 'case'], ['review', `Flashcards${due ? ` · ${due} due` : ''}`, 'flashcard']]} mode={mode} go={go} />}
+            {(mode === 'roadmap' || mode === 'library' || mode === 'design') && <SubNav items={[['roadmap', 'Roadmap & study plan', 'roadmap'], ['library', 'Syndrome library', 'library'], ['design', 'Design system', 'palette']]} mode={mode} go={go} />}
             {mode === 'cases' && <CasesView api={api} />}
             {mode === 'review' && <ReviewView api={api} />}
             {mode === 'library' && <LibraryView api={api} />}
             {mode === 'roadmap' && <RoadmapView api={api} />}
+            {mode === 'design' && <StyleGuide />}
           </>
         )}
         {welcome && model && <Welcome onClose={() => { setWelcome(false); try { localStorage.setItem('neuroloc.welcomed', '1'); } catch { /* ignore */ } }} go={go} />}
@@ -114,26 +130,45 @@ export function App() {
   );
 }
 
-function SubNav({ items, mode, go }: { items: [Mode, string][]; mode: Mode; go: (m: Mode) => void }) {
-  return <div className="subnav">{items.map(([m, l]) => <button key={m} className={mode === m ? 'on' : ''} onClick={() => go(m)}>{l}</button>)}</div>;
+function SubNav({ items, mode, go }: { items: [Mode, string, IconName][]; mode: Mode; go: (m: Mode) => void }) {
+  return (
+    <div className="subnav" role="tablist">
+      {items.map(([m, l, ic]) => <button key={m} role="tab" aria-selected={mode === m} className={mode === m ? 'is-on' : ''} onClick={() => go(m)}><Icon name={ic} size={16} />{l}</button>)}
+    </div>
+  );
 }
 
 function Welcome({ onClose, go }: { onClose: () => void; go: (m: Mode) => void }) {
-  const steps: [string, string, Mode][] = [
-    ['Watch a pathway', 'Pick a tract (e.g. Corticospinal). Only that tract lights up inside a see-through brain, with impulses flowing from start to end. Step through its stations with Next.', 'pathways'],
-    ['Cut it', 'Press ✂ Cut here at any station. The signal stops at the cut and you get the patient’s findings — each with a “why?” that traces it back to the anatomy.', 'pathways'],
-    ['Vessels & MRI', 'Tap an artery to see its territory and the stroke it causes; scroll through MRI slices with every structure named.', 'vessels'],
-    ['Lesion Lab', 'For any named syndrome (Weber, Wallenberg, Brown-Séquard…) or a lesion you place yourself: body map, eye movements, visual fields.', 'lab'],
-    ['Practice', 'Cases localize step by step; flashcards come back on a spaced schedule. Course holds the 12-week plan and the reading list from your books.', 'cases'],
+  const steps: [IconName, string, string, Mode][] = [
+    ['pathway', 'Watch a pathway', 'Pick a tract. Only that tract lights up inside a see-through brain, with signals flowing in the direction of conduction. Step through its stations.', 'pathways'],
+    ['cut', 'Cut it', 'Press Cut here at any station. The signal stops and you see the patient: body map, eyes, visual fields, and why each finding happens.', 'pathways'],
+    ['vessel', 'Vessels and MRI', 'Tap an artery to see its territory and the stroke it causes. Scroll through MRI slices with every structure named.', 'vessels'],
+    ['lesion', 'Lesion Lab', 'Any named syndrome (Weber, Wallenberg, Brown-Séquard…) or a lesion you place yourself.', 'lab'],
+    ['practice', 'Practice and Course', 'Step-by-step cases, spaced flashcards, the 12-week plan and the reading list.', 'cases'],
   ];
   return (
-    <div className="welcome" role="dialog" aria-label="How to use NeuroLoc">
-      <div className="wbox">
-        <h2>How to use NeuroLoc — 30 seconds</h2>
-        <ol>{steps.map(([t, d, m]) => <li key={t}><b>{t}.</b> {d} <button className="link" onClick={() => { go(m); onClose(); }}>Go →</button></li>)}</ol>
-        <p className="small muted">Rotate with one finger or the mouse, pinch or scroll to zoom. Everything else is optional.</p>
-        <p className="tiny-note">For education only, not for clinical decisions. Brain data: FreeSurfer fsaverage/Destrieux, Harvard–Oxford, AAL3 and ICBM 2009 MNI152; <a href="https://github.com/mohamadmoin/neuroloc/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noreferrer">credits &amp; licences</a>.</p>
-        <button className="primary" onClick={onClose}>Start with a pathway</button>
+    <div className="ds-scrim" role="dialog" aria-modal="true" aria-labelledby="welcome-title" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="ds-dialog welcome">
+        <div className="ds-dialog__head">
+          <div style={{ flex: 1 }}><div className="ds-overline">Start here · 30 seconds</div><h2 id="welcome-title">How NeuroLoc works</h2></div>
+          <IconButton icon="close" label="Close" onClick={onClose} />
+        </div>
+        <ol className="welcome__steps">
+          {steps.map(([ic, t, d, m], i) => (
+            <li key={t}>
+              <button type="button" onClick={() => { go(m); onClose(); }}>
+                <span className="welcome__icon"><Icon name={ic} size={20} /></span>
+                <span className="welcome__text"><b><span className="welcome__n">{i + 1}</span>{t}</b><span>{d}</span></span>
+                <Icon name="chevron-right" size={16} className="ds-icon welcome__chev" />
+              </button>
+            </li>
+          ))}
+        </ol>
+        <p className="ds-meta">Drag to rotate, pinch or scroll to zoom, tap anything to name it.</p>
+        <div className="ds-actions ds-actions--split">
+          <span className="ds-meta">v{APP_VERSION} · For education only, not for clinical decisions · <a href="https://github.com/mohamadmoin/neuroloc/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noreferrer">Credits and licences</a></span>
+          <Button variant="primary" iconRight="arrow-right" onClick={() => { go('pathways'); onClose(); }}>Start with a pathway</Button>
+        </div>
       </div>
     </div>
   );
@@ -143,11 +178,23 @@ function Loading({ p }: { p: { loaded: number; total: number; stage: string } })
   const pct = p.total ? Math.min(100, (p.loaded / p.total) * 100) : 0;
   return (
     <div className="loading">
+      <Logo size={40} />
       <h2>Preparing the neuraxis</h2>
-      <p className="muted">{p.stage}</p>
-      <div className="bar"><i style={{ width: `${pct}%` }} /></div>
-      <p className="muted small">{(p.loaded / 1e6).toFixed(1)} / {(p.total / 1e6).toFixed(1)} MB · cortex (fsaverage6, Destrieux), Harvard-Oxford & AAL3 nuclei, ~300,000 tract sample points</p>
+      <p className="ds-lead">{p.stage}</p>
+      <Progress value={pct} label="Loading" />
+      <p className="ds-meta">{(p.loaded / 1e6).toFixed(1)} / {(p.total / 1e6).toFixed(1)} MB · cortex, deep nuclei and about 300,000 tract sample points</p>
     </div>
+  );
+}
+
+/** Brand mark: a brain outline with the lesion dot. */
+function Logo({ size = 26 }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden className="logo">
+      <rect x="1" y="1" width="30" height="30" rx="9" fill="var(--accent-soft)" />
+      <path d="M13 8.5a3.5 3.5 0 0 0-3.5 3.3 3.3 3.3 0 0 0-1.5 5.7 3.3 3.3 0 0 0 3 4.6 3.3 3.3 0 0 0 5 1.2V9.6A3.5 3.5 0 0 0 13 8.5zM19 8.5a3.5 3.5 0 0 1 3.5 3.3 3.3 3.3 0 0 1 1.5 5.7 3.3 3.3 0 0 1-3 4.6 3.3 3.3 0 0 1-5 1.2" fill="none" stroke="var(--accent)" strokeWidth="1.7" strokeLinejoin="round" />
+      <circle cx="21" cy="19.5" r="2.6" fill="var(--lesion)" />
+    </svg>
   );
 }
 

@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { NeuroScene } from '../three/Scene';
 import type { Lesion } from '../model/engine';
 import type { V3 } from '../model/vec';
+import type { CSSProperties } from 'react';
+import { Chip, IconButton, Progress, Segmented, Swatch } from '../design/ui';
 import { SYSTEM_COLOR } from '../three/palette';
 import { worldToLocal, insideNeuraxis } from '../model/engine';
 
@@ -170,26 +172,27 @@ export function MriView({ scene, lesion, compact = false, initialAxis = 'z', foc
   };
   const onWheel = (e: React.WheelEvent) => { if (!dims) return; e.preventDefault(); setIdx(i => Math.max(0, Math.min(dims.N - 1, i + (e.deltaY > 0 ? -1 : 1)))); };
 
-  if (!mri || !dims) return <p className="muted small">Loading MRI…</p>;
+  if (!mri || !dims) return <div className="mri"><Progress value={30} label="Loading MRI" /><p className="ds-meta">Loading MRI…</p></div>;
   return (
     <div className={`mri ${compact ? 'compact' : ''}`}>
-      <div className="seg">{(['z', 'y', 'x'] as Axis[]).map(a => <button key={a} className={axis === a ? 'on' : ''} onClick={() => { setAxis(a); const N = a === 'z' ? mri.nz : a === 'y' ? mri.ny : mri.nx; setIdx(Math.round(N * (a === 'z' ? 0.52 : 0.5))); }}>{AXIS_NAME[a]}</button>)}</div>
+      <Segmented label="Slice plane" value={axis} onChange={a => { setAxis(a); const N = a === 'z' ? mri.nz : a === 'y' ? mri.ny : mri.nx; setIdx(Math.round(N * (a === 'z' ? 0.52 : 0.5))); }}
+        options={(['z', 'y', 'x'] as Axis[]).map(a => ({ value: a, label: AXIS_NAME[a] }))} />
       <div className="mri-stage" onWheel={onWheel}>
         <canvas ref={base} className="mri-base" onPointerMove={onMove} onPointerLeave={() => setHover('')} />
         <canvas ref={top} className="mri-top" />
       </div>
       <div className="row gap mri-ctl">
-        <button onClick={() => setIdx(i => Math.max(0, i - 1))} aria-label="Previous slice">▲</button>
-        <input type="range" min={0} max={dims.N - 1} value={idx} onChange={e => setIdx(+e.target.value)} aria-label="Slice" />
-        <button onClick={() => setIdx(i => Math.min(dims.N - 1, i + 1))} aria-label="Next slice">▼</button>
+        <IconButton icon="minus" label="Previous slice" variant="secondary" onClick={() => setIdx(i => Math.max(0, i - 1))} />
+        <input className="ds-range" type="range" min={0} max={dims.N - 1} value={idx} onChange={e => setIdx(+e.target.value)} aria-label="Slice" style={{ '--fill': `${(idx / (dims.N - 1)) * 100}%` } as CSSProperties} />
+        <IconButton icon="plus" label="Next slice" variant="secondary" onClick={() => setIdx(i => Math.min(dims.N - 1, i + 1))} />
         <span className="small muted mm">{axis === 'z' ? 'z' : axis === 'y' ? 'y' : 'x'} = {mm} mm</span>
       </div>
-      <div className="small hovertxt">{hover || 'Scroll (or drag the slider) to move through the brain. Hover to name any point.'}</div>
-      <div className="chips">
-        {([['names', 'Names'], ['regions', 'Region colors'], ['territories', 'Arterial territories'], ['tracts', 'Tracts'], ['lesion', 'Lesion'], ['in3d', 'Show in 3D']] as const).map(([k, l]) =>
-          (k !== 'lesion' || lesion) && <button key={k} className={`chip ${ov[k] ? 'on' : ''}`} onClick={() => setOv({ ...ov, [k]: !ov[k] })}>{l}</button>)}
+      <div className="hovertxt" aria-live="polite">{hover || 'Scroll on the image or drag the slider to move through the brain. Hover to name any point.'}</div>
+      <div className="ds-chips" role="group" aria-label="Overlays">
+        {([['names', 'Names', 'tag'], ['regions', 'Region colours', 'palette'], ['territories', 'Arterial territories', 'vessel'], ['tracts', 'Tracts', 'pathway'], ['lesion', 'Lesion', 'lesion'], ['in3d', 'Show in 3D', 'cube']] as const).map(([k, l, ic]) =>
+          (k !== 'lesion' || lesion) && <Chip key={k} icon={ic} selected={ov[k]} onClick={() => setOv({ ...ov, [k]: !ov[k] })}>{l}</Chip>)}
       </div>
-      {ov.territories && <div className="legend small">{Object.entries(TERR_NAME).map(([k, n]) => <span key={k}><i style={{ background: `rgb(${TERR_COL[k].join(',')})` }} />{n}</span>)}</div>}
+      {ov.territories && <div className="legend">{Object.entries(TERR_NAME).map(([k, n]) => <span key={k}><Swatch color={`rgb(${TERR_COL[k].join(',')})`} />{n}</span>)}</div>}
     </div>
   );
 }

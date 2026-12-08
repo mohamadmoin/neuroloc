@@ -1,0 +1,99 @@
+/*
+ * NeuroLoc Design System (NDS) — tokens
+ * Version: see DS_VERSION in src/design/version.ts and DESIGN.md
+ *
+ * Every colour, size and duration in the app comes from here. Components never use raw values.
+ * Themes: follows the OS (light or dark) through light-dark(); [data-theme] on <html> forces one.
+ */
+:root {
+  color-scheme: light dark;  /* follows the OS unless [data-theme] is set */
+
+  /* ---------- colour: neutrals (surfaces, borders, text) ----------
+     Contrast contract (checked by tools/contrast-audit): text-1/2/3 >= 4.5:1 on every surface in both themes. */
+  --color-bg:            light-dark(#f4f5f8, #0a0e15);
+  --surface-1:           light-dark(#ffffff, #10161f);   /* panels */
+  --surface-2:           light-dark(#f7f8fa, #151c28);   /* cards, inputs */
+  --surface-3:           light-dark(#eceff4, #1b2433);   /* hover, inset, track */
+  --surface-overlay:     light-dark(#ffffffee, #0d131ceb);
+  --border:              light-dark(#dde2ea, #222d40);
+  --border-strong:       light-dark(#c3ccd9, #33405a);
+  --text-1:              light-dark(#121826, #e9eef7);   /* primary */
+  --text-2:              light-dark(#47536a, #aab6cb);   /* secondary */
+  --text-3:              light-dark(#5d687d, #8592ab);   /* tertiary, captions */
+
+  /* ---------- colour: interaction (accent = "you can act on this") ---------- */
+  --accent:              light-dark(#066b90, #3cc8f0);
+  --accent-hover:        light-dark(#04587a, #6dd6f4);
+  --accent-ink:          light-dark(#ffffff, #03141c);   /* text on accent */
+  --accent-soft:         color-mix(in srgb, var(--accent) 14%, transparent);
+  --accent-line:         color-mix(in srgb, var(--accent) 45%, transparent);
+  --focus-ring:          0 0 0 2px var(--color-bg), 0 0 0 4px var(--accent);
+
+  /* ---------- colour: status ---------- */
+  --lesion:              light-dark(#c4202f, #ff5c6c);   /* lesions, cuts, deficits — never decoration */
+  --lesion-soft:         color-mix(in srgb, var(--lesion) 14%, transparent);
+  --success:             light-dark(#11703f, #3dd68c);
+  --success-soft:        color-mix(in srgb, var(--success) 14%, transparent);
+  --warning:             light-dark(#8a4f00, #f5b544);
+  --warning-soft:        color-mix(in srgb, var(--warning) 14%, transparent);
+  --highlight:           #ffd24a;                        /* current step / marker in 3D */
+
+  /* ---------- colour: clinical categories (meaning, used consistently everywhere) ---------- */
+  /* light values are darker so text and icons keep >= 4.4:1 on light surfaces (WCAG AA) */
+  --c-motor:      light-dark(#c93a2f, #f2675b);
+  --c-sensory:    light-dark(#1769a8, #4fb3f6);
+  --c-cranial:    light-dark(#6b46c8, #b190ff);
+  --c-eye:        light-dark(#8a6400, #f5c451);
+  --c-visual:     light-dark(#b25400, #ff9f43);
+  --c-coord:      light-dark(#0b7a5a, #34d3a0);
+  --c-movement:   light-dark(#a8338a, #ec84d0);
+  --c-cognitive:  light-dark(#3d7a1f, #8bd46b);
+  --c-autonomic:  light-dark(#56617a, #9aa7bd);
+
+  /* ---------- 3D stage (always dark, independent of theme) ---------- */
+  --stage-bg:     radial-gradient(120% 90% at 50% 30%, #17223a 0%, #0b111d 55%, #05080d 100%);
+  --stage-glass:  #0d1524cc;
+  --stage-line:   #2a3a58;
+  --stage-text:   #dfe9ff;
+
+  /* ---------- typography ---------- */
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
+  --fs-caption: 11.5px;  /* overlines, legends */
+  --fs-sm:      13px;    /* secondary text, controls */
+  --fs-md:      14.5px;  /* body in panels */
+  --fs-lg:      16px;    /* lead */
+  --fs-h3:      17px;
+  --fs-h2:      21px;
+  --fs-h1:      clamp(26px, 3vw, 34px);
+  --fw-regular: 400; --fw-medium: 500; --fw-semibold: 600; --fw-bold: 700;
+  --lh-tight: 1.2; --lh-body: 1.55;
+  --tracking-overline: .08em;
+
+  /* ---------- space (4 px grid) ---------- */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-8: 32px; --s-10: 40px;
+
+  /* ---------- shape ---------- */
+  --r-xs: 4px; --r-sm: 6px; --r-md: 10px; --r-lg: 14px; --r-xl: 20px; --r-pill: 999px;
+  --control-sm: 30px; --control-md: 36px; --control-lg: 44px;
+
+  /* ---------- elevation ---------- */
+  --e-1: 0 1px 2px rgb(0 0 0 / .18);
+  --e-2: 0 4px 14px rgb(0 0 0 / .22), 0 1px 3px rgb(0 0 0 / .2);
+  --e-3: 0 18px 50px rgb(0 0 0 / .38), 0 2px 8px rgb(0 0 0 / .25);
+
+  /* ---------- motion ---------- */
+  --t-fast: 120ms; --t-base: 200ms; --t-slow: 320ms;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+
+  /* ---------- layout ---------- */
+  --panel-left: 340px; --panel-right: 420px; --topbar-h: 56px;
+
+  /* ---------- legacy aliases (older selectors map onto the tokens) ---------- */
+  --bg: var(--color-bg); --panel: var(--surface-1); --panel2: var(--surface-2); --line: var(--border);
+  --ink: var(--text-1); --muted: var(--text-2); --coral: var(--c-motor); --red: var(--lesion);
+  --good: var(--success); --warn: var(--warning); --body: light-dark(#e8e2da, #273246);
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"]  { color-scheme: dark; }
+@media (prefers-reduced-motion: reduce) { :root { --t-fast: 0ms; --t-base: 0ms; --t-slow: 0ms; } }

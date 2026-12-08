@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { NeuroScene, PickInfo } from '../three/Scene';
 import type { Model } from '../model/world';
 import type { Mode } from '../App';
+import { IconButton, Kbd } from '../design/ui';
 
 const VIEWS: [Parameters<NeuroScene['view']>[0], string][] = [
-  ['left', 'Left'], ['right', 'Right'], ['top', 'Top'], ['bottom', 'Base'], ['back', 'Back'], ['medial', 'Medial'], ['brainstem', 'Brainstem'], ['cord', 'Cord'], ['full', 'Whole CNS'],
+  ['left', 'Left side'], ['right', 'Right side'], ['top', 'From above'], ['bottom', 'From below (base)'], ['back', 'From behind'], ['medial', 'Medial surface'], ['brainstem', 'Brainstem'], ['cord', 'Spinal cord'], ['full', 'Whole CNS'],
 ];
 
 export function Viewport({ model, onScene, mode }: { model: Model; onScene: (s: NeuroScene) => void; mode: Mode }) {
@@ -34,10 +35,17 @@ export function Viewport({ model, onScene, mode }: { model: Model; onScene: (s: 
   return (
     <div className="viewport">
       <div className="canvas-host" ref={ref} />
-      <div className="views scroll">
-        <button className={names ? 'on' : ''} onClick={() => { const n = !names; setNames(n); sceneRef.current?.setLayer('labels', n); }}>Names</button>
-        <button className={flow ? 'on' : ''} onClick={() => { const n = !flow; setFlow(n); sceneRef.current?.setFlow(n); }}>{flow ? 'Pause' : 'Play'} signals</button>
-        {VIEWS.map(([v, l]) => <button key={v} onClick={() => sceneRef.current?.view(v)}>{l}</button>)}
+      <div className="views">
+        <div className="ds-toolbar" role="toolbar" aria-label="3D view">
+          <IconButton icon="tag" label={names ? 'Hide names' : 'Show names'} pressed={names} onClick={() => { const n = !names; setNames(n); sceneRef.current?.setLayer('labels', n); }} />
+          <IconButton icon={flow ? 'pause' : 'play'} label={flow ? 'Pause signal flow' : 'Play signal flow'} pressed={flow} onClick={() => { const n = !flow; setFlow(n); sceneRef.current?.setFlow(n); }} />
+          <span className="ds-toolbar__sep" />
+          <select aria-label="Camera view" value="" onChange={e => { const v = e.target.value as typeof VIEWS[number][0]; if (v) sceneRef.current?.view(v); }}>
+            <option value="" disabled>View</option>
+            {VIEWS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          </select>
+          <IconButton icon="reset" label="Reset view" onClick={() => sceneRef.current?.view('left')} />
+        </div>
       </div>
       {hover && (
         <div className="tip" style={{ left: Math.min(hover.x + 14, (ref.current?.clientWidth ?? 600) - 300), top: hover.y + 14 }}>
@@ -45,7 +53,7 @@ export function Viewport({ model, onScene, mode }: { model: Model; onScene: (s: 
           {hover.info.detail && <span>{hover.info.detail}</span>}
         </div>
       )}
-      <div className="hint muted small">Drag to rotate · right-drag to pan · scroll to zoom · hover to identify</div>
+      <div className="hint"><span><Kbd>Drag</Kbd> rotate</span><span><Kbd>Right-drag</Kbd> pan</span><span><Kbd>Scroll</Kbd> zoom</span><span><Kbd>Hover</Kbd> name</span></div>
     </div>
   );
 }
